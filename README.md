@@ -5,3 +5,5 @@ Browser-Echtzeitstrategiespiel · geschlossene Testrunde (passwortgeschützt).
 **Spielen:** https://gerritmueller-netizen.github.io/eisenwacht/
 
 Das Passwort gibt es nur auf Einladung. Läuft in aktuellen Browsern auf PC, Mac, iPhone und iPad.
+
+**Passwort:** bahn-tinte-markt-huegel-245
