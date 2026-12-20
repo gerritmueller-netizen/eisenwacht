@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Eisenwacht">
 <meta name="theme-color" content="#0b1113">
 <meta name="color-scheme" content="dark">
-<title>Eisenwacht · Chroniken der Glut · v1.1</title>
+<title>Eisenwacht · Chroniken der Glut · v1.2</title>
 <style>/* Eisenwacht v0.3 · Oberfläche. Ziel: hochwertig, aber das Schlachtfeld bleibt im Mittelpunkt. */
 :root{--bg:#0b1113;--ink:#efe7d2;--muted:#aab4a6;--gold:#e5c27a;--gold2:#b08a46;--panel:rgba(18,26,27,.86);--panel2:rgba(30,40,38,.92);--edge:rgba(214,178,110,.45);--red:#e0705e;--green:#8fe0a6;--blue:#8dbbff;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -426,6 +428,147 @@ table.eboard th{color:#c9a25a;font-weight:600}table.eboard tr.me td{background:r
 #objList li.ohelp button{font-size:12px;color:var(--gold);text-decoration:underline;padding:2px 0;cursor:pointer}
 @media (max-width:700px){.helphead{flex-direction:column;align-items:stretch;gap:6px}.helpp{padding:0 10px 12px}.htab{font-size:12px}.htab th,.htab td{padding:4px 4px}.helptabs button{font-size:12px;padding:6px 8px}.helpbody{font-size:13px}}
 .hgoals p.hmore{color:#f0d59a;font-style:italic}
+
+/* ================= v1.2 · Klare Sicht: Handy-Bedienung ================= */
+/* Festungsfenster: Schließen-Knopf bleibt stehen, nur der Inhalt rollt */
+#context{display:flex;flex-direction:column;overflow:visible}
+@media (min-width:821px) and (min-height:601px){#context.collapsed{display:flex}}
+#context .ctxbody{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#context .ctxx{display:none}
+/* Kartenraster: Preise nie mehr abgeschnitten, lange Namen brechen um */
+.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.opt>span:not(.ic):not(.pr){min-width:0}
+.opt b{overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+.omore{display:none}
+@media (max-width:820px),(max-height:600px){
+  #context .ctxx{display:grid;place-items:center;position:absolute;top:7px;right:8px;width:34px;height:30px;padding:0;border-radius:8px;z-index:3;background:linear-gradient(180deg,#7a5a2a,#3e2c14);border:1px solid var(--goldA);color:#fff3d6;font:700 16px/1 system-ui,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+  #context .ctxbody>:first-child{margin-right:40px}
+  /* Befehlsleiste ohne Seitwärtsrollen: alle Knöpfe passen, „Festung“ ist hervorgehoben */
+  #cmdBar{overflow:hidden}
+  .cmd{flex:1 1 0;min-width:0;width:auto;padding:0}
+  .cmd small{max-width:100%;overflow:hidden;white-space:nowrap;letter-spacing:0}
+  .cmd.key{border-color:var(--goldA);box-shadow:inset 0 0 0 1px rgba(243,213,142,.35),0 0 8px rgba(243,213,142,.3)}
+  .cmd.key small{color:var(--goldA)}
+  #roster .rc.rx{flex:0 0 auto;min-width:36px;display:grid;place-items:center;font:700 15px/1 system-ui,sans-serif;color:#fff3d6}
+}
+@media (max-width:820px){
+  #context{max-height:min(46%,calc(100% - 330px - var(--safe-b)))}
+  .topbar{gap:4px}
+  .res{padding:1px 5px}
+  .res span{letter-spacing:.05em;white-space:nowrap}
+}
+/* schmale Telefone: kurze Beschriftungen in der Kopfleiste */
+@media (max-width:480px){
+  .res span[data-s]{font-size:0;letter-spacing:0}
+  .res span[data-s]::after{content:attr(data-s);font-size:8px;letter-spacing:.06em}
+}
+/* Telefon (hoch und quer): Zielfenster zeigt nur die aktuelle Aufgabe, Antippen klappt alle Ziele auf */
+@media (max-width:600px),(max-height:500px){
+  .objectives{cursor:pointer}
+  .objectives:not(.full) #objTitle{display:none}
+  .objectives:not(.full) #objList li:not(.acthead):not(.now):not(.ohelp){display:none}
+  #objList li.ohelp{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .omore{display:inline;font:600 10px system-ui,sans-serif;color:var(--gold);white-space:nowrap}
+  .omore::after{content:'▾ alle Ziele'}
+  .objectives.full .omore::after{content:'▴ weniger'}
+  #reinfTxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+/* ================= v1.2 · Touch-Modus: drei Heere, große Knöpfe, Bau-Blatt ================= */
+#tmBar{display:none}
+.ctrlrow{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+.ctrlb{flex:1 1 150px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 8px;border-radius:10px;background:linear-gradient(180deg,#34302c,#1c1a18);border:1px solid rgba(201,162,90,.4);color:var(--ink)}
+.ctrlb b{font:700 13px system-ui,sans-serif}.ctrlb small{font:500 11px system-ui,sans-serif;color:var(--muted)}
+.ctrlb.on{background:linear-gradient(180deg,#7a5a2a,#3e2c14);border-color:var(--goldA)}.ctrlb.on small{color:#f3e2b8}
+.ctrlcard{max-width:640px;margin:12px auto;text-align:left}
+body.tm #heroBar,body.tm #roster,body.tm #cmdBar,body.tm #frame{display:none!important}
+body.tm #tmBar{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "orders" "armies";gap:6px;position:absolute;left:calc(6px + var(--safe-l));right:calc(6px + var(--safe-r));bottom:calc(6px + var(--safe-b));z-index:6;pointer-events:none;max-width:780px;margin:0 auto}
+body.tm #tmBar>*{pointer-events:auto}
+.tmTop{grid-area:top;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;pointer-events:none!important}
+.tmTop>*{pointer-events:auto}
+.tmHint{align-self:flex-end;max-width:calc(100% - 76px);padding:5px 10px;border-radius:14px;background:rgba(20,16,10,.82);border:1px solid var(--edge);font:600 12px/1.25 system-ui,sans-serif;color:#ffe7b8;pointer-events:none!important}
+.tmfab{flex:0 0 auto;width:62px;height:62px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:700 22px/1 system-ui,sans-serif;color:#fff3d6;background:radial-gradient(circle at 50% 35%,#a07a3c,#4a3416 70%);border:2px solid var(--goldA);box-shadow:0 0 0 3px rgba(20,14,6,.85),0 6px 16px rgba(0,0,0,.6),0 0 16px rgba(243,213,142,.35)}
+.tmfab small{font:700 10.5px system-ui,sans-serif;letter-spacing:.02em}
+.tmOrders{grid-area:orders;display:flex;gap:5px;align-items:stretch;padding:5px;border-radius:13px;background:var(--panel);border:1px solid var(--edge);box-shadow:0 6px 18px rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.tmOrders.idle{justify-content:flex-end;background:transparent;border-color:transparent;box-shadow:none;padding:0}
+.tmo,.tms{position:relative;flex:1 1 0;min-width:0;height:52px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 2px;color:#f6ead0;font:700 20px/1 system-ui,sans-serif;background:linear-gradient(180deg,#3b3530,#1d1a17);border:1px solid rgba(201,162,90,.55);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.tmo small,.tms small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 10px/1.1 system-ui,sans-serif;letter-spacing:0}
+.tmOrders.idle .tmo{flex:0 0 auto;width:86px;background:var(--panel)}
+.tmo{max-width:96px}
+.tmo.on,.tms.on{border-color:var(--goldA);box-shadow:inset 0 0 0 1px rgba(243,213,142,.45),0 0 12px rgba(243,213,142,.4);color:#ffe7a8}
+.tmo.tmx{flex:0 0 44px;font-size:17px;color:#d9cdb3}
+.tms{flex:0 1 56px;max-width:60px;background-size:cover;background-position:center;overflow:hidden;justify-content:flex-end;padding-bottom:3px}
+.tms.art{border-color:var(--goldA)}
+.tms b{font-size:20px;margin:auto 0 0}
+.tms small{position:relative;z-index:2;padding:1px 3px;border-radius:4px;background:rgba(0,0,0,.62);font-size:8.5px}
+.tms .cd{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.66);pointer-events:none;z-index:1}
+.tms .cdt{position:absolute;inset:0;display:grid;place-items:center;font:700 15px system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px #000;z-index:2;pointer-events:none}
+.tmArmies{grid-area:armies;display:flex;gap:5px}
+.tmc{position:relative;flex:1 1 0;min-width:0}
+.tmc.tmall{flex:0 0 62px}
+.tma{width:100%;height:56px;display:flex;align-items:center;gap:6px;padding:4px 6px 8px;border-radius:13px;text-align:left;color:var(--ink);background:var(--panel);border:1px solid var(--edge);box-shadow:0 6px 18px rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);-webkit-touch-callout:none;touch-action:manipulation}
+.tma.all,.tma.free{justify-content:center;text-align:center}
+.tmp{position:relative;flex:0 0 42px;height:42px;border-radius:50%;background-size:cover;background-position:50% 22%;border:2px solid var(--bc,var(--gold));box-shadow:0 0 0 2px rgba(0,0,0,.6)}
+.tmp i{position:absolute;right:-5px;bottom:-4px;min-width:17px;height:17px;padding:0 3px;border-radius:9px;display:grid;place-items:center;font:700 10px/1 system-ui,sans-serif;font-style:normal;color:#1c1408;background:var(--goldA);border:1px solid #2a1c0c}
+.tmn{min-width:0;display:flex;flex-direction:column;gap:2px}
+.tmn b{font:700 13px/1.1 "Palatino Linotype",Palatino,Georgia,serif;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tmn small{font:600 11px/1.15 system-ui,sans-serif;color:#d8d0bd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tmhp{position:absolute;left:10px;right:10px;bottom:4px;height:4px;border-radius:2px;background:rgba(0,0,0,.6);overflow:hidden}
+.tmhp i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d0453a,#f0b048 60%,#8fe0a6)}
+.tma.sel{border-color:var(--bc,var(--goldA));box-shadow:0 0 0 2px var(--bc,var(--goldA)),0 0 16px var(--bc,var(--goldA));background:linear-gradient(180deg,rgba(70,56,34,.95),rgba(26,22,16,.95))}
+.tma.all.sel{--bc:var(--goldA)}
+.tma.fallen .tmp{filter:grayscale(1) brightness(.55)}.tma.fallen .tmn small{color:#f0b8a8}
+.tmrv{position:absolute;right:4px;top:-13px;height:26px;padding:0 9px;border-radius:13px;font:700 11px/1 system-ui,sans-serif;color:#fff3d6;background:linear-gradient(180deg,#7a5a2a,#3e2c14);border:1px solid var(--goldA);z-index:2}
+.tmrv:disabled{opacity:.55}
+/* Bau-Blatt */
+body.tm #context{left:calc(4px + var(--safe-l))!important;right:calc(4px + var(--safe-r))!important;top:auto!important;bottom:0!important;width:auto!important;max-width:760px;margin:0 auto;max-height:min(66%,600px)!important;border-radius:16px 16px 0 0;padding:10px 12px calc(10px + var(--safe-b));z-index:9;box-shadow:0 -10px 30px rgba(0,0,0,.6)}
+body.tm #context.collapsed{display:none!important}
+body.tm.tmplace #context{max-height:min(38%,300px)!important}
+body.tm #context .ctxx{display:grid;place-items:center;position:absolute;top:8px;right:9px;width:44px;height:40px;padding:0;border-radius:10px;z-index:3;background:linear-gradient(180deg,#7a5a2a,#3e2c14);border:1px solid var(--goldA);color:#fff3d6;font:700 18px/1 system-ui,sans-serif}
+body.tm #context .ctxbody>:first-child{margin-right:50px}
+body.tm #context::before{content:'◔ Zeitlupe ¼×';position:absolute;left:12px;top:-28px;padding:4px 10px;border-radius:12px;background:rgba(20,16,10,.9);border:1px solid var(--edge);font:700 11px system-ui,sans-serif;color:#ffe7b8;pointer-events:none}
+body.tm.tmnoslow #context::before{display:none}
+body.tm .tmtabs .tab{height:40px;font-size:13px;font-weight:600}
+body.tm #context .opt{min-height:52px}
+body.tm #context .hb{min-height:40px}
+.tmlead{margin:0 0 8px}
+.tmrows{display:flex;flex-direction:column;gap:6px}
+.tmrow{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid rgba(201,162,90,.25)}
+.tmrow>.ic{flex:0 0 38px;height:38px;border-radius:8px;background-size:cover;background-position:50% 25%;border:1px solid rgba(201,162,90,.4)}
+.tmrn{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}.tmrn b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tmrn small{font-size:11px;color:var(--muted)}
+.tmrh{display:flex;gap:6px}
+.tmh{position:relative;width:46px;height:46px;border-radius:50%;background-size:cover;background-position:50% 22%;border:2px solid rgba(255,255,255,.18);filter:grayscale(.85) brightness(.6);padding:0}
+.tmh i{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font:700 9px/1 system-ui,sans-serif;font-style:normal;padding:2px 4px;border-radius:6px;background:rgba(0,0,0,.75);color:#eee;white-space:nowrap}
+.tmh.on{filter:none;border-color:var(--bc);box-shadow:0 0 0 2px rgba(0,0,0,.6),0 0 12px var(--bc)}.tmh.on i{color:#1c1408;background:var(--bc)}
+.tmset{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.tmt{display:flex;align-items:center;gap:9px;min-height:46px;padding:6px 10px;border-radius:10px;text-align:left;font:600 12.5px/1.3 system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#302c28,#1c1a18);border:1px solid rgba(201,162,90,.32)}
+.tmt i{flex:0 0 24px;height:24px;border-radius:6px;display:grid;place-items:center;font:700 15px/1 system-ui,sans-serif;font-style:normal;color:#1c1408;background:rgba(255,255,255,.08);border:1px solid rgba(201,162,90,.5)}
+.tmt.on i{background:var(--goldA)}
+/* Kopfzeile, Ziele und Minikarte etwas zurücknehmen, damit mehr Schlachtfeld frei bleibt */
+body.tm .topbar .hb{min-width:38px;height:36px}
+@media (max-width:600px){body.tm #minimap{width:84px;height:84px}body.tm .objectives{max-width:calc(100% - 112px)}}
+/* Querformat am Telefon: Heere links, Befehle rechts in einer Reihe */
+@media (max-height:500px){
+  body.tm #tmBar{grid-template-columns:minmax(0,46fr) minmax(0,54fr);grid-template-areas:". top" "armies orders";max-width:none;gap:5px}
+  body.tm .tma{height:52px}.tmp{flex-basis:36px;height:36px}
+  body.tm .tmo,body.tm .tms{height:52px}
+  body.tm .tmfab{width:54px;height:54px;font-size:19px}
+  body.tm #context{max-height:min(78%,420px)!important;left:auto!important;width:min(560px,64vw)!important;border-radius:16px 0 0 0}
+  body.tm.tmplace #context{max-height:46%!important}
+  body.tm #minimap{width:84px;height:84px}
+}
+/* Tablet und großer Bildschirm im Touch-Modus: Leiste mittig, Karten größer */
+@media (min-width:821px) and (min-height:601px){
+  body.tm .tma{height:66px}.tmp{flex-basis:48px;height:48px}
+  body.tm .tmo,body.tm .tms{height:58px}
+}
+/* v1.2 · Knopfzeilen im Gebäudefenster: Preise ragen nicht mehr in den Nachbarknopf – passt es nicht, bricht die Zeile um */
+.row{flex-wrap:wrap}
+.row .hb{flex:1 1 auto;min-width:max-content}
+.hvinfo .row .hb{min-width:0}
+/* v1.2 · Touch: Tor und Konvoi neben „Bauen“ statt in eigener Zeile; kleine Höhen ohne Hilfezeile im Zielfenster (? oben bleibt) */
+.tmIdle{display:flex;gap:6px;margin-left:auto;align-self:flex-end;pointer-events:none}
+.tmIdle .tmo{pointer-events:auto;flex:0 0 auto;width:66px;height:48px;background:var(--panel);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+@media (max-height:600px){body.tm #objList li.ohelp{display:none}}
 </style>
 </head>
 <body>
@@ -435,9 +578,9 @@ table.eboard th{color:#c9a25a;font-weight:600}table.eboard tr.me td{background:r
     <div id="hud" class="hidden">
       <header class="topbar">
         <div class="crest serif" aria-hidden="true">✦</div>
-        <div class="res" id="resGold" title="Kriegskasse"><span>KRIEGSKASSE</span><b id="gold">0</b></div>
+        <div class="res" id="resGold" title="Kriegskasse"><span data-s="GOLD">KRIEGSKASSE</span><b id="gold">0</b></div>
         <div class="res hide-m" title="Einkommen je 5 Sekunden"><span>EINKOMMEN</span><b id="income">+0</b></div>
-        <div class="res" id="resPop" title="Truppen / Limit"><span>TRUPPEN</span><b id="pop">0/0</b></div>
+        <div class="res" id="resPop" title="Truppen / Limit"><span data-s="HEER">TRUPPEN</span><b id="pop">0/0</b></div>
         <div class="res"><span>ZEIT</span><b id="clock">00:00</b></div>
         <div class="resbar hidden" id="resBar" aria-label="Rohstoffe"></div>
         <div class="spacer"></div>
@@ -4925,7 +5068,7 @@ void main() {
    Aufbau (Reihenfolge der Bündelung): core → data → campaign → map → state → sim → ai → sprites → render → ui → main.
    Alle Module teilen sich einen Funktionsumfang (IIFE), damit die Einzeldatei ohne Build-Werkzeuge im Browser läuft. */
 'use strict';
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const SAVE_FORMAT = 7;  // 4 = v0.4 (Rohstoffe, Bewohner, Wirtschaftsbauplätze); 3 wird beim Laden ergänzt
 const KEY_V3 = 'eisenwacht-v0.3'; // Schlüssel bleibt, damit Spielstände aus v0.3 weiter in denselben Plätzen liegen
 const LEGACY_KEYS = ['eisenwacht-v0.2', 'eisenwacht-v0.1'];
@@ -6299,7 +6442,7 @@ function structureDestroyed(st, src) {
 function killUnit(u, src) {
   const t = TYPES[u.type];
   S.corpses.push({ x: u.x, y: u.y, type: u.type, team: u.team, face: u.face, t: 0, level: u.level, rank: u.rank });
-  if (u.team === -1) S.kills++; else S.losses++;
+  if (u.team === -1) S.kills++; else { S.losses++; tmLost(u); }
   if (S.selected.includes(u.id)) S.selected = S.selected.filter(id => id !== u.id);
   if (u.team === -1 && src) grantXp(src, u);
   if (t.isHero && u.team === 1) {
@@ -6604,7 +6747,7 @@ function update(dt) {
   S.wardTime = Math.max(0, (S.wardTime || 0) - dt);
   lightTick(dt);
   economyTick(dt); mineTick(dt); treasureTick(dt); buildingTick(dt); fortTowers(dt); fallenTick(dt);
-  auraTick(); bannerTick(dt); pendingTick(); actsTick(dt); chronikTick(dt); endlessTick(dt);
+  auraTick(); bannerTick(dt); tmTick(dt); pendingTick(); actsTick(dt); chronikTick(dt); endlessTick(dt);
   aiTick(dt);
   for (const u of S.units) if (u.hp > 0) unitTick(u, dt);
   separation();
@@ -6969,7 +7112,7 @@ function retinueBonus() {
   if (S.blessings && S.blessings.banners) b += 2 * S.blessings.banners;
   return b;
 }
-function retinueCap(type) { const u = heroUnit(type); const lvl = u ? heroLevelNow(u) : heroLevel(heroData(type).xp); return retinueBase(lvl) + retinueBonus(); }
+function retinueCap(type) { if (TM.on) return 99; const u = heroUnit(type); const lvl = u ? heroLevelNow(u) : heroLevel(heroData(type).xp); return retinueBase(lvl) + retinueBonus(); }
 function retinue(type) { return S.units.filter(u => u.team === 1 && u.hp > 0 && u.banner === type); }
 function canJoinBanner(u) { if (!u || u.team !== 1 || u.hp <= 0) return false; const t = TYPES[u.type]; return !t.isHero && !t.civilian && !t.ally && u.type !== 'wagon' && u.type !== 'villager'; }
 function assignBanner(units, type, quiet) {
@@ -7934,17 +8077,18 @@ function endlessOutpost() {
   }
   return false;
 }
-function endlessSiteText(b) { if (!S || !S.endless || !E_CAPS[b.type]) return ''; return b.depleted ? (b.type === 'lumber' ? ' · Wald abgeholzt, wächst nach' : ' · erschöpft') : ` · Vorkommen ${Math.round(100 * (b.left ?? E_CAPS[b.type]) / E_CAPS[b.type])} %`; }
+function endlessSiteText(b) { if (!S || !S.endless || !E_CAPS[b.type]) return ''; return b.depleted ? (b.type === 'lumber' ? ' · Wald abgeholzt, wächst nach' : ' · erschöpft – Restabbau 30 %') : ` · Vorkommen ${Math.round(100 * (b.left ?? E_CAPS[b.type]) / E_CAPS[b.type])} %`; }
 function endlessDeplete() {
   const grove = S.blessings.grove;
   for (const b of ecoBuildings()) {
     const cap = E_CAPS[b.type]; if (!cap) continue; const d = BUILDINGS[b.type];
+    if (b.depleted && b.type !== 'lumber' && !b.deplK) b.deplK = REST_YIELD; // ältere Spielstände: Restabbau nachtragen
     if (b.depleted) { if (b.type === 'lumber' && S.time >= (b.regrow || 0)) { b.depleted = false; b.deplK = 1; b.left = cap * .6; note('Der Wald am Holzfäller ist nachgewachsen.'); } continue; }
     let amt = 0; for (const k in d.prod || {}) amt += d.prod[k] * LEVEL_MUL[b.level] * (b.eff || 0) * (b.yieldK ?? 1);
     b.left = (b.left ?? cap) - amt * (b.type === 'lumber' && grove ? .5 : 1); b.deplK = b.left < cap * .15 ? .6 : 1;
-    if (b.left <= 0) { b.left = 0; b.depleted = true; b.deplK = 0;
+    if (b.left <= 0) { b.left = 0; b.depleted = true; b.deplK = b.type === 'lumber' ? 0 : REST_YIELD;
       if (b.type === 'lumber') { b.regrow = S.time + (grove ? 120 : 240); note('Der Wald am Holzfäller ist abgeholzt – er wächst in einigen Minuten nach.'); }
-      else { note(b.type === 'quarry' ? 'Ein Steinbruch ist erschöpft – im Hinterland warten neue Felsfelder.' : 'Eine Erzmine ist erschöpft – im Hinterland gibt es weitere Erzadern.'); toast('⚠ Vorkommen erschöpft'); } }
+      else { note(`${b.type === 'quarry' ? 'Ein Steinbruch' : 'Eine Erzmine'} ist erschöpft und liefert nur noch 30 %. „Neu erschließen“ im Gebäudefenster füllt das Vorkommen gegen Gold wieder auf – oder baue an frischen ${b.type === 'quarry' ? 'Felsen' : 'Erzadern'}.`); toast(`⚠ ${b.type === 'quarry' ? 'Steinbruch' : 'Erzmine'} erschöpft – „Neu erschließen“ hilft`); } }
   }
 }
 function endlessCleanup() {
@@ -11491,7 +11635,7 @@ function showTitle() {
   ${store ? '' : '<p class="warn">Hinweis: Dieser Browser blockiert den lokalen Speicher (z. B. privater Modus oder Dateivorschau). Spielen ist möglich, Speichern nur per Export.</p>'}
   <p class="note">Für iPhone und iPad: das Spiel über eine normale HTTPS-Webseite (z. B. GitHub Pages) in Safari öffnen – Dateivorschauen wie SharePoint führen kein JavaScript aus.</p>
   <p class="note">Porträts, Symbole und Kapitelbilder wurden für Eisenwacht mit KI erzeugt. 3D-Grafik mit three.js (MIT-Lizenz).</p>
-  <p class="note">Maus: Linksklick wählen · Ziehen für Rahmen · Rechtsklick befehlen · Mausrad Zoom · Pfeiltasten/W-Q-S-D Kamera. Touch: antippen wählen, Ziel antippen · ein Finger verschiebt die Karte · zwei Finger zoomen · „Rahmen“ für Mehrfachauswahl.</p>
+  <div class="card ctrlcard"><h3>Steuerung</h3>${ctrlRow()}<p class="note">${ctrlNote()}</p></div>
   </div></div>`);
   drawTitleArt();
 }
@@ -11614,8 +11758,8 @@ function showMenu() {
   <div class="row"><button class="hb" data-act="help" data-tab="jetzt" data-from="menu">Hilfe: Aufgaben und Tipps</button></div>
   <div class="row"><button class="hb" data-act="restart">Mission neu starten</button>${MAP.mission.id === 'endless' ? '<button class="hb" data-act="endlesstitle">Speichern und zum Titel</button><button class="hb" data-act="endlessgiveup">Runde beenden</button>' : '<button class="hb" data-act="campaign-b">Zur Kampagnenkarte</button>'}</div>
   <div class="card" style="margin-top:14px;text-align:left"><h3>Grafik</h3><div class="row">${[['3d', 'hoch', '3D · hoch'], ['3d', 'mittel', '3D · mittel'], ['remaster', '', '2D Remaster'], ['klassisch', '', '2D Klassisch (leicht)']].map(([m, q, l]) => { const on = GFX.mode === m && (!q || (GFX.q3 || (R3.renderer ? R3.quality : (r3IsMobile() ? 'mittel' : 'hoch'))) === q); return `<button class="hb ${on ? 'on' : ''}" data-gfx="${m}:${q}" ${m === '3d' && !r3Supported() ? 'disabled' : ''}>${on ? '✓ ' : ''}${l}</button>`; }).join('')}</div><p class="note">3D: echte Perspektive mit Licht, Schatten, Leuchteffekt und Bataillonen (WebGL 2). „mittel“ ohne Leuchteffekt und Kantenglättung für Tablets und Telefone. 2D: die bisherige Darstellung für ältere Geräte.${r3Software() ? ' <span class="warn">Dieser Browser rechnet 3D ohne Grafikkarte – 3D ist wählbar, ruckelt aber stark. Deshalb startet das Spiel hier in 2D.</span>' : ''}</p></div>
-  <div class="card" style="margin-top:14px;text-align:left"><h3>Steuerung</h3><p class="note"><b>Maus/Tastatur:</b> Linksklick wählen, Ziehen = Rahmen, Rechtsklick = Bewegen/Angreifen, Doppelklick = alle dieses Typs. <kbd>A</kbd> Angriffsbefehl · <kbd>H</kbd> Haltung · <kbd>V</kbd> Formation · <kbd>X</kbd> Rückzug · <kbd>E</kbd> Armee wählen · <kbd>G</kbd> Tor · <kbd>1</kbd>–<kbd>3</kbd> Schwert/Bogen/Reiter · <kbd>4</kbd>–<kbd>6</kbd> Helden · <kbd>F</kbd> <kbd>R</kbd> <kbd>T</kbd> Alaric · <kbd>L</kbd> <kbd>K</kbd> <kbd>J</kbd> Lyra · <kbd>B</kbd> <kbd>N</kbd> <kbd>M</kbd> Borin · <kbd>7</kbd> <kbd>8</kbd> <kbd>9</kbd> Bannerbefehle (ab Stufe 4) · <kbd>⇧</kbd>+<kbd>1</kbd>–<kbd>9</kbd> Truppenart aus der Heerschau · <kbd>Leertaste</kbd> Pause · Pfeile/W-Q-S-D Kamera · Mausrad Zoom.</p><p class="note"><b>Heerschau und Gefolge:</b> Ein Knopf der Heerschau wählt alle Truppen dieser Art, erneut gedrückt springt die Kamera hin; Umschalt-Klick oder langes Drücken fügt hinzu. „Aufteilen“ gibt jedem Helden ein Gefolge. Die Heldenkarte wählt den Helden mit seinem Gefolge; ein Befehl gilt dann für alle, der Held allein geht ohne Gefolge.</p>
-  <p class="note"><b>Touch:</b> Einheit antippen, dann Ziel antippen. Ein Finger verschiebt die Karte, zwei Finger zoomen. „Rahmen“ schaltet Mehrfachauswahl per Ziehen ein. Doppeltippen wählt alle Einheiten dieses Typs. Bauplätze (+) antippen zum Bauen.</p>
+  <div class="card" style="margin-top:14px;text-align:left"><h3>Steuerung</h3>${ctrlRow()}${TM.on ? `<p class="note">${ctrlNote()}</p>` : `<p class="note"><b>Maus/Tastatur:</b> Linksklick wählen, Ziehen = Rahmen, Rechtsklick = Bewegen/Angreifen, Doppelklick = alle dieses Typs. <kbd>A</kbd> Angriffsbefehl · <kbd>H</kbd> Haltung · <kbd>V</kbd> Formation · <kbd>X</kbd> Rückzug · <kbd>E</kbd> Armee wählen · <kbd>G</kbd> Tor · <kbd>1</kbd>–<kbd>3</kbd> Schwert/Bogen/Reiter · <kbd>4</kbd>–<kbd>6</kbd> Helden · <kbd>F</kbd> <kbd>R</kbd> <kbd>T</kbd> Alaric · <kbd>L</kbd> <kbd>K</kbd> <kbd>J</kbd> Lyra · <kbd>B</kbd> <kbd>N</kbd> <kbd>M</kbd> Borin · <kbd>7</kbd> <kbd>8</kbd> <kbd>9</kbd> Bannerbefehle (ab Stufe 4) · <kbd>⇧</kbd>+<kbd>1</kbd>–<kbd>9</kbd> Truppenart aus der Heerschau · <kbd>Leertaste</kbd> Pause · Pfeile/W-Q-S-D Kamera · Mausrad Zoom.</p><p class="note"><b>Heerschau und Gefolge:</b> Ein Knopf der Heerschau wählt alle Truppen dieser Art, erneut gedrückt springt die Kamera hin; Umschalt-Klick oder langes Drücken fügt hinzu. „Aufteilen“ gibt jedem Helden ein Gefolge. Die Heldenkarte wählt den Helden mit seinem Gefolge; ein Befehl gilt dann für alle, der Held allein geht ohne Gefolge.</p>
+  <p class="note"><b>Touch:</b> Einheit antippen, dann Ziel antippen. Ein Finger verschiebt die Karte, zwei Finger zoomen. „Rahmen“ schaltet Mehrfachauswahl per Ziehen ein. Doppeltippen wählt alle Einheiten dieses Typs. Bauplätze (+) antippen zum Bauen.</p>`}
   <p class="note"><b>Taktik:</b> Speerträger in Haltung „Stellung“ brechen Reiterangriffe. Reiter sind stark aus dem Anlauf und in der Flanke. Angriffe von hinten verursachen +50 % Schaden. Glutschleudern zerstören Mauern, brauchen aber Schutz.</p></div></div></div>`, true);
 }
 /* ---------- Gefecht ---------- */
@@ -11642,12 +11786,13 @@ function enterBattle(restored) {
   UI.dlgQ = []; UI.dlgT = 0; $('dialogue').classList.add('hidden'); $('toast').classList.add('hidden'); UI.toastT = 0;
   buildGround(); UI.selBuilding = null; UI.selPlot = null; UI.ctxSig = ''; UI.heroSig = ''; S.selected = S.selected || []; S.mode = 'normal'; S.formation = S.formation || 'line';
   hideScreen(); $('hud').classList.remove('hidden'); UI.screen = 'battle';
-  UI.ctxOpen = VIEW.vw > 820 && VIEW.vh > 600; $('context').classList.toggle('collapsed', !UI.ctxOpen);
+  UI.ctxOpen = !TM.on && VIEW.vw > 820 && VIEW.vh > 600; $('context').classList.toggle('collapsed', !UI.ctxOpen); TM.sel = null; TM.sig = '';
   if (!S.script.started) missionStart(); // Startaufstellung (z. B. Schmugglerpfad) vor der Kameraausrichtung
   if (!restored) { UI.splitHint = S.units.some(u => u.banner) ? 0 : S.time + 50; let seen = true; try { seen = !!localStorage.getItem('eisenwacht-tipp-v07'); } catch (e) { /* egal */ } UI.tipV07 = !seen; }
   const focus = heroUnit('hero') || friendly()[0] || S.keep || { x: MAP.grid.W / 2, y: MAP.grid.H / 2 };
   cam.zoom = VIEW.vw < 700 ? .95 : 1; resize(); cam.x = focus.x + (S.keep ? 120 : 60); cam.y = focus.y; clampCam();
   if (restored) { S.status = 'playing'; toast('Spielstand geladen.'); if (S.story?.pending) { S.story.pending = false; } }
+  if (TM.on) tmTick(0, true);
   last = performance.now(); UI.dirty = true; UI.logDirty = true;
 }
 function reportError(e) { console.error(e); const t = $('toast'); if (t) { t.textContent = 'Fehler: ' + e.message; t.classList.remove('hidden'); } }
@@ -11683,11 +11828,12 @@ function hudUpdate(dt) {
   resBar();
   $('btnPause').textContent = S.status === 'paused' ? '▶' : 'Ⅱ'; $('btnSpeed').textContent = S.speed + '×';
   $('objTitle').textContent = MAP.mission.title;
-  { const html = objectives().map(o => `<li class="${o.done ? 'done' : ''} ${o.optional ? 'optional' : ''} ${o.head ? 'acthead' : ''}">${esc(o.text)}</li>`).join('') + '<li class="ohelp"><button data-act="help" data-tab="jetzt">Wie geht das? ›</button></li>'; if (html !== UI.objHtml) { UI.objHtml = html; $('objList').innerHTML = html; } }
+  { const ol = objectives(), cur = ol.findIndex(o => !o.done && !o.optional && !o.head && !o.cond), now = cur >= 0 ? cur : ol.findIndex(o => !o.done && !o.head && !o.cond); const html = ol.map((o, i) => `<li class="${o.done ? 'done' : ''} ${o.optional ? 'optional' : ''} ${o.head ? 'acthead' : ''}${i === now ? ' now' : ''}">${esc(o.text)}</li>`).join('') + '<li class="ohelp"><button data-act="help" data-tab="jetzt">Wie geht das? ›</button><span class="omore" aria-hidden="true"></span></li>'; if (html !== UI.objHtml) { UI.objHtml = html; $('objList').innerHTML = html; } }
   { const rt = reinfText(), row = $('reinfRow'); if (row) { row.classList.toggle('hidden', !rt); if (rt) $('reinfTxt').textContent = rt; } }
   const ai = S.ai; $('aiState').textContent = ai.noBase ? '' : ai.state === 'defend' ? 'Feind: verteidigt sein Lager' : ai.squads.some(s => s.goal === 'attack' && s.units.length) ? (ai.wave ? `Feind: Vorstoß ${ai.wave} im Gange` : 'Feind: greift an') : `Feind: sammelt Truppen${ai.timer > 0 ? ' (frühestens in ' + Math.ceil(ai.timer) + ' s)' : ''}`;
   if (UI.logDirty) { $('logList').innerHTML = S.notices.map(n => `<li><time>${fmtTime(n.time)}</time>${esc(n.text)}</li>`).join(''); UI.logDirty = false; }
-  heroBar(); rosterBar(); cmdBar(); contextPanel();
+  if (!TM.on) { heroBar(); rosterBar(); cmdBar(); } // im Touch-Modus ersetzt die Heerleiste alle drei
+  contextPanel(); tmBar();
 }
 function heroBar() {
   const present = PLAYER_HEROES.filter(t => heroUnit(t) || S.fallen?.[t] || MISSIONS[S.missionId].heroes?.[t]);
@@ -11720,13 +11866,13 @@ function cmdBar() {
   if (f && f.gate.hp > 0) items.push(['gate', '▣', f.gate.held ? 'Tor zu' : 'Tor auf', false, f.gate.held]);
   if (S.units.some(u => u.type === 'wagon')) items.push(['convoy', S.script.convoyHold ? '▶' : 'Ⅱ', S.script.convoyHold ? 'Konvoi los' : 'Konvoi halt', false, S.script.convoyHold]);
   if (S.plots.length || S.buildings.some(b => b.team === 1)) items.push(['ctx', '⚒', 'Festung', false, UI.ctxOpen]);
-  const sig = items.map(i => i.join('/')).join('|');
+  const cpt = isCompact(), sig = items.map(i => i.join('/')).join('|') + (cpt ? '|C' : '');
   if (sig === UI.cmdSig) return; UI.cmdSig = sig;
-  $('cmdBar').innerHTML = items.map(([k, ic, lb, dis, on]) => `<button class="cmd ${on ? 'on' : ''}" data-cmd="${k}" ${dis ? 'disabled' : ''} title="${lb}">${ic}<small>${lb}</small></button>`).join('');
+  $('cmdBar').innerHTML = items.map(([k, ic, lb, dis, on]) => `<button class="cmd ${on ? 'on' : ''}${k === 'ctx' ? ' key' : ''}" data-cmd="${k}" ${dis ? 'disabled' : ''} title="${lb}">${ic}<small>${cpt && SHORT_CMD[lb] ? SHORT_CMD[lb] : lb}</small></button>`).join('');
 }
 function contextPanel() {
   const el = $('context'); if (!el) return;
-  let sig, html;
+  let sig, html, wp = null;
   const b = UI.selBuilding ? S.buildings.find(x => x.id === UI.selBuilding && x.hp > 0) : null; if (UI.selBuilding && !b) UI.selBuilding = null;
   const plot = UI.selPlot !== null ? S.plots[UI.selPlot] : null; if (plot && plot.building) UI.selPlot = null;
   const sel = selectedUnits();
@@ -11737,7 +11883,7 @@ function contextPanel() {
     sig = 'insp' + insp.id + Math.floor(insp.hp / insp.max * 20) + (insp.rank || 0);
     html = `<h4>${H ? H.label : T.name} <small>${insp.team === 1 ? 'Verbündet' : insp.lair ? 'Bestie' : 'Feind'} · ${Math.ceil(insp.hp)}/${insp.max} LP</small></h4><div class="insp"><span class="ip" style="background-image:url(${portrait(insp.type, insp.team)})"></span><div><div class="ibar"><i style="width:${100 * insp.hp / insp.max}%"></i></div><small>${esc(H ? H.title : T.role || '')}</small><br><small>Angriff: ${ATK_NAMES[T.atk]} · Rüstung: ${ARMOR_NAMES[T.armor]}${insp.rank ? ' · Rang ' + insp.rank : ''}</small></div></div><div class="info">${best.length ? 'Gut dagegen: ' + best.map(([t, m]) => `${TYPES[t].short} (×${String(m).replace('.', ',')})`).join(', ') + '. ' : ''}${weak.length ? 'Gegen ' + weak.map(([a]) => ARMOR_NAMES[a]).join(' und ') + ' gerüstete Truppen schwach.' : ''}</div>`;
   } else if (S.mode.startsWith('place:')) {
-    const type = S.mode.slice(6), d = BUILDINGS[type], pr = buildPrice(type), sp = UI.placeSpot, touch = UI.pointerType && UI.pointerType !== 'mouse';
+    const type = S.mode.slice(6), d = BUILDINGS[type], pr = buildPrice(type), sp = UI.placeSpot, touch = TM.on || (UI.pointerType && UI.pointerType !== 'mouse');
     sig = 'place' + type + gold + (sp ? (sp.ok ? 'ok' + Math.round(sp.k * 100) : sp.why) : '-') + (UI.placeAt ? 'P' : '') + touch;
     html = `<h4><span class="h4ic">${bIcon(type, d.icon)}</span>${d.name} <small>Bauplatz wählen</small></h4><div class="place-info ${sp ? (sp.ok ? 'ok' : 'bad') : ''}">${sp ? (sp.ok ? (d.prod ? `Standort: <b>${Math.round(sp.k * 100)} %</b> Ertrag${sp.kText ? ' · ' + esc(sp.kText) : ''}` : 'Hier kann gebaut werden.') : '✕ ' + esc(sp.why)) : (touch ? 'Tippe auf die Karte, um den Bauort zu wählen.' : 'Bewege den Zeiger über die Karte.')}</div><div class="row">${touch ? `<button class="hb pbtn" data-act="placeOk" ${UI.placeAt && sp && sp.ok && canAfford(pr) ? '' : 'disabled'}>✓ Hier bauen ${priceHtml(pr)}</button>` : `<span class="note">Linksklick baut · Umschalt + Klick: mehrere · Rechtsklick oder Esc: abbrechen</span>`}<button class="hb" data-act="placeCancel">Abbrechen</button></div><div class="info">Am besten ${FREE_HINT[type]}. Bauen geht im eigenen Gebiet: um die Zitadelle, eigene Gebäude und eroberte Minen (gestrichelte Kreise). Frei gebaut: ${freeCount()}/${freeCap()}.</div>`;
   } else if (plot && !plot.building) {
@@ -11746,7 +11892,7 @@ function contextPanel() {
     html = `<h4>${SITE_NAMES[kind]} <small>Gebäude wählen</small></h4><div class="grid2">${opts.map(([k, d]) => { const pr = buildPrice(k); return `<button class="opt" data-build="${k}" ${canAfford(pr) ? '' : 'disabled'} title="${esc(d.text)}"><span class="ic">${bIcon(k, d.icon)}</span><span><b>${d.name}</b><small>${d.time} s${d.workers ? ' · ' + d.workers + ' Arb.' : ''}</small></span><span class="pr">${priceHtml(pr)}</span></button>`; }).join('')}</div><div class="info">${({ inner: 'Bauplatz innerhalb der Festung: sicher, aber knapp.', wood: 'Waldrand vor den Mauern: Holz und Wild. Das Ascheheer plündert ungeschützte Hütten.', stone: 'Felsen vor den Mauern: Stein für Bauten und Reparaturen.', ore: 'Erzader vor den Mauern: Eisen für die Schmiede.', field: 'Freies Feld: Nahrung, Wohnraum oder ein Wachturm zum Schutz der Außenbauten.', free: 'Frei gewählter Bauplatz: Hier stand ein Gebäude. Jeder Bautyp ist möglich.' })[kind]} Jedes Gebäude lässt sich zweimal ausbauen.</div>`;
   } else if (b && b.team === 1) {
     const d = BUILDINGS[b.type], up = b.level < 3 ? upgradePrice(b) : null, rp = repairPrice(b);
-    sig = 'b' + (UI.demoArm === b.id ? 'D' : '') + b.id + Math.round((b.yieldK ?? 1) * 100) + b.level + b.queue.length + b.queue.map(q => q.type).join() + (b.build > 0) + gold + Math.floor(b.hp / b.max * 10) + (S.research?.key || '') + Object.keys(S.upgrades).join() + (b.rally ? 1 : 0) + S.mode + (b.paused ? 'P' : '') + (b.staff || 0) + (b.banner || '') + PLAYER_HEROES.map(t => heroUnit(t) ? 1 : 0).join('');
+    sig = 'b' + (UI.demoArm === b.id ? 'D' : '') + b.id + Math.round((b.yieldK ?? 1) * 100) + b.level + b.queue.length + b.queue.map(q => q.type).join() + (b.build > 0) + gold + Math.floor(b.hp / b.max * 10) + (S.research?.key || '') + Object.keys(S.upgrades).join() + (b.rally ? 1 : 0) + S.mode + (b.paused ? 'P' : '') + (b.staff || 0) + (b.banner || '') + PLAYER_HEROES.map(t => heroUnit(t) ? 1 : 0).join('') + (b.depleted ? 'D' : '') + (b.left !== undefined ? Math.floor(b.left / 40) : '');
     const trains = d.trains.filter(t => !TYPES[t].needFlag || C.flags[TYPES[t].needFlag]);
     html = `<h4><span class="h4ic">${bIcon(b.type, d.icon)}</span>${d.name} · Stufe ${b.level} <small>${Math.ceil(b.hp)}/${b.max} LP</small></h4>
     ${b.build > 0 ? `<div class="info">${b.upgrading ? 'Ausbau' : 'Bau'} läuft … ${Math.ceil(b.build)} s</div>` : ''}
@@ -11755,12 +11901,14 @@ function contextPanel() {
     ${b.type === 'forge' && !b.build ? `<div class="grid2" style="margin-top:6px">${Object.entries(UPGRADES).map(([k, u]) => { const cost = researchPrice(k); return `<button class="opt" data-research="${k}" ${S.upgrades[k] || S.research || !canAfford(cost) || b.level < u.forge ? 'disabled' : ''} title="${esc(u.text)}"><span class="ic">⚒</span><span><b>${u.name}</b><small>${S.upgrades[k] ? 'erforscht' : S.research?.key === k ? 'läuft …' : b.level < u.forge ? 'Schmiede St. ' + u.forge : esc(u.text)}</small></span><span class="pr">${S.upgrades[k] ? '✓' : priceHtml(cost)}</span></button>`; }).join('')}</div>` : ''}
     ${b.team === 1 ? buildingBannerRow(b) : ''}
     ${ecoPanel(b)}
-    <div class="row">${S.eco ? `<button class="hb ${UI.demoArm === b.id ? 'warnb' : ''}" data-act="demolish" title="Abreißen: die Hälfte der Baukosten kommt zurück">${UI.demoArm === b.id ? '⚠ Wirklich abreißen?' : '⌫ Abreißen'}</button>` : ''}${up && !b.build ? `<button class="hb pbtn" data-act="upgrade" ${canAfford(up) ? '' : 'disabled'}>Ausbauen ${priceHtml(up)}</button>` : ''}${b.hp < b.max && !b.repairing ? `<button class="hb pbtn" data-act="repairB" ${canAfford(rp) ? '' : 'disabled'}>Reparieren ${priceHtml(rp)}</button>` : ''}${d.workers ? `<button class="hb ${b.paused ? 'on' : ''}" data-act="pauseB">${b.paused ? '▶ Fortsetzen' : 'Ⅱ Pausieren'}</button>` : ''}${b.type === 'forge' && S.eco ? `<button class="hb ${S.armsOff ? 'on' : ''}" data-act="arms">${S.armsOff ? '▶ Waffen schmieden' : 'Ⅱ Waffen ruhen'}</button>` : ''}${d.trains.length ? `<button class="hb ${S.mode === 'rally' ? 'on' : ''}" data-act="rally">Sammelpunkt</button>` : ''}</div>
+    <div class="row">${S.eco ? `<button class="hb ${UI.demoArm === b.id ? 'warnb' : ''}" data-act="demolish" title="Abreißen: die Hälfte der Baukosten kommt zurück">${UI.demoArm === b.id ? '⚠ Wirklich abreißen?' : '⌫ Abreißen'}</button>` : ''}${up && !b.build ? `<button class="hb pbtn" data-act="upgrade" ${canAfford(up) ? '' : 'disabled'}>Ausbauen ${priceHtml(up)}</button>` : ''}${b.hp < b.max && !b.repairing ? `<button class="hb pbtn" data-act="repairB" ${canAfford(rp) ? '' : 'disabled'}>Reparieren ${priceHtml(rp)}</button>` : ''}${canReopen(b) ? `<button class="hb pbtn" data-act="reopen" title="Neue Adern erschließen: Vorkommen wieder voll, Stufe bleibt">⛏ Neu erschließen ${priceHtml(reopenPrice(b))}</button>` : ''}${d.workers ? `<button class="hb ${b.paused ? 'on' : ''}" data-act="pauseB">${b.paused ? '▶ Fortsetzen' : 'Ⅱ Pausieren'}</button>` : ''}${b.type === 'forge' && S.eco ? `<button class="hb ${S.armsOff ? 'on' : ''}" data-act="arms">${S.armsOff ? '▶ Waffen schmieden' : 'Ⅱ Waffen ruhen'}</button>` : ''}${d.trains.length ? `<button class="hb ${S.mode === 'rally' ? 'on' : ''}" data-act="rally">Sammelpunkt</button>` : ''}</div>
     <div class="info">${esc(d.text)}</div>`;
   } else if (b) {
     sig = 'eb' + b.id + Math.floor(b.hp / b.max * 20);
     html = `<h4>${b.type === 'prison' ? 'Kerker von Rabenfels' : (BUILDINGS[b.type]?.name || 'Gebäude')} <small>Feind · ${Math.ceil(b.hp)}/${b.max} LP</small></h4><div class="info">Wähle Truppen und gib per Rechtsklick (Touch: antippen) den Angriffsbefehl.</div>`;
-  } else if (sel.length) {
+  } else if ((UI.selWall || UI.selKeep) && !(sel.length && !TM.on) && (wp = UI.selWall ? wallPanel() : keepPanel())) {
+    sig = wp.sig; html = wp.html;
+  } else if (sel.length && !TM.on) {
     const groups = {}; for (const u of sel) groups[u.type] = (groups[u.type] || 0) + 1;
     const one = sel.length === 1 ? sel[0] : null, T = one ? TYPES[one.type] : null;
     sig = 'sel' + Object.entries(groups).join() + (one ? Math.floor(one.hp / one.max * 20) + one.rank + one.stance : '') + S.formation + bannerSig(sel);
@@ -11768,16 +11916,18 @@ function contextPanel() {
     ${one ? `<div class="info"><b>${T.isHero ? HEROES[one.type]?.label || T.name : T.name}</b> · ${Math.ceil(one.hp)}/${one.max} LP${one.rank ? ' · Rang ' + one.rank : ''}<br>Angriff: ${ATK_NAMES[T.atk]} · Rüstung: ${ARMOR_NAMES[T.armor]} · Reichweite ${Math.round(unitRange(one))}<br>${esc(T.role || HEROES[one.type]?.role || '')}${T.isHero && HEROES[one.type]?.passive ? '<br>◈ ' + esc(HEROES[one.type].passive.name + ': ' + HEROES[one.type].passive.text) : ''}</div>` : '<div class="info">Rechtsklick (Touch: antippen) auf Gelände bewegt, auf Feinde greift an. Formation und Haltung unten.</div>'}`;
   } else {
     const own = S.buildings.filter(x => x.team === 1);
-    sig = 'def' + UI.ctxTab + (S.fortUp ? Math.floor(S.fortUp.t / 3) : '') + (S.fortLevel || 1) + own.map(x => x.id + x.level + (x.build > 0) + x.queue.length + (x.staff || 0) + (x.paused ? 'P' : '')).join() + gold + (UI.ctxTab === 'eco' ? Math.floor(S.time / 2) : '') + S.plots.filter(p => !p.building && !p.removed).length + '|' + freeCount() + (UI.ctxTab === 'place' ? '|' + Math.floor(S.gold / 10) : '');
-    if (!own.length && !S.plots.length) { html = `<h4>Feldzug <small>ohne Festung</small></h4><div class="info">In dieser Mission gibt es keine Festung. Führe deine Truppen und Helden geschickt – Verstärkung kommt nur durch Ereignisse.</div>`; }
+    sig = 'def' + UI.ctxTab + (S.fortUp ? Math.floor(S.fortUp.t / 3) : '') + (S.fortLevel || 1) + own.map(x => x.id + x.level + (x.build > 0) + x.queue.length + (x.staff || 0) + (x.paused ? 'P' : '')).join() + gold + (UI.ctxTab === 'eco' ? Math.floor(S.time / 2) : '') + S.plots.filter(p => !p.building && !p.removed).length + '|' + freeCount() + (UI.ctxTab === 'place' ? '|' + Math.floor(S.gold / 10) : '') + (TM.on ? '|T' + (UI.ctxTab === 'army' ? tmArmySig() : '') + (S.tm?.lost?.length || 0) : '') + (UI.ctxTab === 'build' ? '|W' + wallSig() + Math.floor(resOf('stone') / 10) : '');
+    if (!own.length && !S.plots.length && TM.on) { html = tmTabs(true) + tmArmyTab(); }
+    else if (!own.length && !S.plots.length) { html = `<h4>Feldzug <small>ohne Festung</small></h4><div class="info">In dieser Mission gibt es keine Festung. Führe deine Truppen und Helden geschickt – Verstärkung kommt nur durch Ereignisse.</div>`; }
     else {
       const trainables = []; for (const x of own) if (!x.build || x.upgrading) for (const t of BUILDINGS[x.type].trains) if (canTrain(x, t) && !trainables.includes(t)) trainables.push(t);
-      html = `<div class="tabs"><button class="tab ${UI.ctxTab === 'train' ? 'on' : ''}" data-tab="train">Ausbildung</button><button class="tab ${UI.ctxTab === 'build' ? 'on' : ''}" data-tab="build">Festung</button>${S.eco ? `<button class="tab ${UI.ctxTab === 'eco' ? 'on' : ''}" data-tab="eco">Wirtschaft</button><button class="tab ${UI.ctxTab === 'place' ? 'on' : ''}" data-tab="place">Bauen</button>` : ''}</div>` +
-        (UI.ctxTab === 'place' && S.eco ? placeMenu() : UI.ctxTab === 'eco' && S.eco ? ecoOverview() : UI.ctxTab === 'train' ? (trainables.length ? `<div class="grid2">${trainables.map(t => `<button class="opt" data-train="${t}" ${canAfford(unitPrice(t)) ? '' : 'disabled'} title="${esc(TYPES[t].role)} · Kosten: ${priceText(unitPrice(t))}"><span class="ic" style="background-image:url(${portrait(t)})"></span><span><b>${TYPES[t].short}</b><small>${TYPES[t].time} s</small></span><span class="pr">${priceHtml(unitPrice(t))}</span></button>`).join('')}</div>` : '<div class="info">Kein Ausbildungsgebäude. Baue eine Kaserne auf einem Bauplatz.</div>')
-          : `${fortCard()}<div class="grid2">${own.map(x => `<button class="opt" data-selB="${x.id}"><span class="ic">${bIcon(x.type, BUILDINGS[x.type].icon)}</span><span><b>${BUILDINGS[x.type].name}</b><small>Stufe ${x.level}${x.build > 0 ? ' · im Bau' : ''}${x.queue.length ? ' · ' + x.queue.length + ' in Ausb.' : ''}</small></span></button>`).join('')}${S.plots.filter(p => !p.building && !p.removed).map(p => `<button class="opt" data-plot="${p.idx}"><span class="ic">${p.kind && p.kind !== 'inner' && p.kind !== 'free' ? riTag({ wood: 'wood', stone: 'stone', ore: 'iron', field: 'food' }[p.kind]) : '+'}</span><span><b>${p.kind && p.kind !== 'inner' ? SITE_NAMES[p.kind] : 'Freier Bauplatz'}</b><small>${p.kind === 'free' ? 'frei gewählt' : p.kind && p.kind !== 'inner' ? 'vor den Mauern' : 'in der Festung'}</small></span></button>`).join('')}</div>`);
+      html = (TM.on ? tmTabs() : `<div class="tabs"><button class="tab ${UI.ctxTab === 'train' ? 'on' : ''}" data-tab="train">Ausbildung</button><button class="tab ${UI.ctxTab === 'build' ? 'on' : ''}" data-tab="build">Festung</button>${S.eco ? `<button class="tab ${UI.ctxTab === 'eco' ? 'on' : ''}" data-tab="eco">Wirtschaft</button><button class="tab ${UI.ctxTab === 'place' ? 'on' : ''}" data-tab="place">Bauen</button>` : ''}</div>`) +
+        (UI.ctxTab === 'army' && TM.on ? tmArmyTab() : UI.ctxTab === 'place' && S.eco ? placeMenu() : UI.ctxTab === 'eco' && S.eco ? ecoOverview() : UI.ctxTab === 'train' ? (trainables.length ? `<div class="grid2">${trainables.map(t => `<button class="opt" data-train="${t}" ${canAfford(unitPrice(t)) ? '' : 'disabled'} title="${esc(TYPES[t].role)} · Kosten: ${priceText(unitPrice(t))}"><span class="ic" style="background-image:url(${portrait(t)})"></span><span><b>${TYPES[t].short}</b><small>${TYPES[t].time} s${qn(t) ? ' · ' + qn(t) + ' in Ausb.' : ''}</small></span><span class="pr">${priceHtml(unitPrice(t))}</span></button>`).join('')}</div>` : '<div class="info">Kein Ausbildungsgebäude. Baue eine Kaserne auf einem Bauplatz.</div>')
+          : `${fortCard()}${wallCard()}<div class="grid2">${own.map(x => `<button class="opt" data-selB="${x.id}"><span class="ic">${bIcon(x.type, BUILDINGS[x.type].icon)}</span><span><b>${BUILDINGS[x.type].name}</b><small>Stufe ${x.level}${x.build > 0 ? ' · im Bau' : ''}${x.queue.length ? ' · ' + x.queue.length + ' in Ausb.' : ''}</small></span></button>`).join('')}${S.plots.filter(p => !p.building && !p.removed).map(p => `<button class="opt" data-plot="${p.idx}"><span class="ic">${p.kind && p.kind !== 'inner' && p.kind !== 'free' ? riTag({ wood: 'wood', stone: 'stone', ore: 'iron', field: 'food' }[p.kind]) : '+'}</span><span><b>${p.kind && p.kind !== 'inner' ? SITE_NAMES[p.kind] : 'Freier Bauplatz'}</b><small>${p.kind === 'free' ? 'frei gewählt' : p.kind && p.kind !== 'inner' ? 'vor den Mauern' : 'in der Festung'}</small></span></button>`).join('')}</div>`);
     }
   }
-  if (sig !== UI.ctxSig) { UI.ctxSig = sig; el.innerHTML = html; }
+  let body = el.querySelector(':scope > .ctxbody'); if (!body) { el.innerHTML = '<button class="ctxx" data-act="ctxclose" title="Fenster schließen" aria-label="Fenster schließen">✕</button><div class="ctxbody"></div>'; body = el.lastElementChild; UI.ctxSig = ''; }
+  if (sig !== UI.ctxSig) { UI.ctxSig = sig; body.innerHTML = html; }
   else { const qp = $('qprog'); if (qp && b && b.queue[0]) qp.style.width = (100 * (1 - b.queue[0].left / b.queue[0].total)) + '%'; }
 }
 function ecoPanel(b) {
@@ -11786,11 +11936,12 @@ function ecoPanel(b) {
   if (!d.workers) return '';
   const need = workersNeeded(b), staff = b.staff || 0, f = (S.hunger ? ECO.hungerProd : 1) * (need ? staff / need : 0);
   let out = '';
-  const yk = b.yieldK ?? 1; if (d.prod) out = Object.entries(d.prod).map(([k, v]) => `${riTag(k)} ${perMin(v * LEVEL_MUL[b.level] * f * yk)}/Min.`).join(' ') + (yk !== 1 ? ` · Standort ${Math.round(yk * 100)} %` : '') + endlessSiteText(b);
+  const yk = b.yieldK ?? 1; if (d.prod) out = Object.entries(d.prod).map(([k, v]) => `${riTag(k)} ${perMin(v * LEVEL_MUL[b.level] * f * yk * (b.deplK ?? 1))}/Min.`).join(' ') + (yk !== 1 ? ` · Standort ${Math.round(yk * 100)} %` : '') + endlessSiteText(b);
   if (b.type === 'forge') { const lv = LEVEL_MUL[b.level] * f; out = S.armsOff ? 'Waffenschmiede ruht' : `${riTag('iron')}−${String(Math.round(ECO.forgeIn.iron * lv * 12)).replace('.', ',')} ${riTag('wood')}−${Math.round(ECO.forgeIn.wood * lv * 12)} → ${riTag('arms')} ${perMin(ECO.forgeOut * lv)}/Min.`; }
   const warn = b.paused ? 'pausiert' : staff < need ? `<span class="warn">es fehlen ${need - staff} Arbeiter</span>` : '';
   return `<div class="eco-line">${riTag('people')} Arbeiter <b>${staff}/${b.paused ? 0 : need}</b> ${warn}<br>${out}${S.hunger ? ' <span class="warn">(Hunger: halbe Leistung)</span>' : ''}</div>`;
 }
+function qn(t) { let n = 0; for (const b of S.buildings) if (b.team === 1) for (const q of b.queue) if (q.type === t) n++; return n; }
 function placeMenu() {
   const n = freeCount(), cap = freeCap();
   return `<div class="info" style="margin:0 0 6px">Gebäude frei im eigenen Gebiet errichten · ${n}/${cap} frei gebaut</div><div class="grid2">${FREE_TYPES.map(k => { const d = BUILDINGS[k], pr = buildPrice(k); return `<button class="opt" data-place="${k}" ${canAfford(pr) && n < cap ? '' : 'disabled'} title="${esc(d.text)}"><span class="ic">${bIcon(k, d.icon)}</span><span><b>${d.name}</b><small>${esc(FREE_HINT[k])}</small></span><span class="pr">${priceHtml(pr)}</span></button>`; }).join('')}</div>`;
@@ -11821,7 +11972,14 @@ function onClick(e) {
     if (d.save) { const ok = saveGame(d.save, false); if (UI.screen === 'campaign' && ok) showCampaign(); return; }
     if (d.heroview) return heroView(d.heroview);
     if (d.item) { const [h, k] = d.item.split(':'), it = ITEMS[k]; if (C.renown < it.cost) { toast('Nicht genug Ruhm.'); return; } C.renown -= it.cost; C.heroes[h].items[it.slot] = k; saveGame('auto'); showCampaign(); return; }
+    if (d.ctrl) { setCtrl(d.ctrl); if (UI.screen === 'title') showTitle(); else if (S && MAP && !$('screen').classList.contains('hidden')) showMenu(); return; }
     if (!S) return;
+    if (d.tmarmy) return tmArmy(d.tmarmy);
+    if (d.tmo) return tmOrder(d.tmo);
+    if (d.tmskill) { if (TM.lpDone) { TM.lpDone = false; return; } const [h, id] = d.tmskill.split(':'); return tmSkill(h, id, false); }
+    if (d.tm === 'build') return tmOpenSheet();
+    if (d.tmassign) { const [t, h] = d.tmassign.split(':'); return tmAssign(t, h); }
+    if (d.tmset) { const st = tmState(); st[d.tmset] = st[d.tmset] === false; if (d.tmset === 'refill' && !st.refill) st.lost = []; UI.ctxSig = ''; return; }
     if (d.hero) return focusHero(d.hero);
     if (d.skill) { const [h, id] = d.skill.split(':'); return skillButton(h, id); }
     if (d.revive) { reviveHero(d.revive); UI.heroSig = ''; return; }
@@ -11833,7 +11991,8 @@ function onClick(e) {
     if (d.train) { const b = UI.selBuilding ? S.buildings.find(x => x.id === UI.selBuilding) : null; queueUnit(d.train, b && BUILDINGS[b.type]?.trains.includes(d.train) ? b : null); UI.dirty = true; UI.ctxSig = ''; return; }
     if (d.cancel !== undefined) { const b = S.buildings.find(x => x.id === UI.selBuilding); if (b) cancelQueue(b, +d.cancel); UI.ctxSig = ''; return; }
     if (d.research) { research(d.research); UI.ctxSig = ''; return; }
-    if (d.tab) { UI.ctxTab = d.tab; UI.ctxSig = ''; return; }
+    if (d.tab) { UI.ctxTab = d.tab; UI.selWall = null; UI.selKeep = false; UI.ctxSig = ''; return; }
+    if (d.place && TM.on) return tmPlace(d.place);
     if (d.place) { S.mode = 'place:' + d.place; UI.placeAt = null; UI.placeSpot = null; S.selected = []; UI.selBuilding = null; UI.selPlot = null; toast(UI.pointerType && UI.pointerType !== 'mouse' ? 'Tippe auf die Karte und bestätige mit „Hier bauen“.' : 'Bauplatz wählen: grün = möglich, rot = nicht möglich.'); UI.ctxSig = ''; return; }
     if (d.selb) { UI.selBuilding = d.selb; S.selected = []; const b = S.buildings.find(x => x.id === d.selb); if (b) { cam.x = b.x; cam.y = b.y; clampCam(); } UI.ctxSig = ''; return; }
     if (d.plot !== undefined) { UI.selPlot = +d.plot; UI.selBuilding = null; const p = S.plots[+d.plot]; cam.x = p.x; cam.y = p.y; clampCam(); UI.ctxSig = ''; return; }
@@ -11843,6 +12002,7 @@ function onClick(e) {
 function act(a, el) {
   if (helpAct(a, el)) return;
   if (endlessAct(a, el)) return;
+  if (burgAct(a, el)) return;
   switch (a) {
     case 'new': C = newCampaign(UI.pendingDiff); saveGame('auto'); showBriefing('m1'); break;
     case 'continue': { const l = latestSave(); if (l) loadData(l.data); break; }
@@ -11864,8 +12024,9 @@ function act(a, el) {
     case 'arms': toggleArms(); UI.ctxSig = ''; break;
     case 'repairB': { const b = S.buildings.find(x => x.id === UI.selBuilding); if (b) repair(b); UI.ctxSig = ''; break; }
     case 'demolish': { const b = S.buildings.find(x => x.id === UI.selBuilding); if (!b) break; if (UI.demoArm === b.id) { UI.demoArm = null; demolish(b); } else { UI.demoArm = b.id; UI.demoT = 4; } UI.ctxSig = ''; break; }
-    case 'placeOk': { const type = S.mode.startsWith('place:') ? S.mode.slice(6) : null; if (type && UI.placeAt) { const b = placeFree(type, UI.placeAt.x, UI.placeAt.y); if (b) { S.mode = 'normal'; UI.placeAt = null; UI.placeSpot = null; UI.selBuilding = b.id; } } UI.ctxSig = ''; break; }
+    case 'placeOk': if (TM.on) { tmPlaceOk(); break; } { const type = S.mode.startsWith('place:') ? S.mode.slice(6) : null; if (type && UI.placeAt) { const b = placeFree(type, UI.placeAt.x, UI.placeAt.y); if (b) { S.mode = 'normal'; UI.placeAt = null; UI.placeSpot = null; UI.selBuilding = b.id; } } UI.ctxSig = ''; break; }
     case 'placeCancel': S.mode = 'normal'; UI.placeAt = null; UI.placeSpot = null; UI.ctxSig = ''; break;
+    case 'ctxclose': ctxClose(); break;
     case 'rally': S.mode = S.mode === 'rally' ? 'normal' : 'rally'; toast('Sammelpunkt: Ort auf der Karte wählen.'); UI.ctxSig = ''; break;
   }
 }
@@ -11940,23 +12101,27 @@ function handleTap(p, touch, shift) {
   if (S.mode.startsWith('skill:')) { const [, h, id] = S.mode.split(':'); if (useSkill(h, id, p.x, p.y)) S.mode = 'normal'; UI.dirty = true; return; }
   if (S.mode === 'rally') { const b = S.buildings.find(x => x.id === UI.selBuilding); if (b) { b.rally = { x: p.x, y: p.y }; toast('Sammelpunkt gesetzt.'); } S.mode = 'normal'; UI.ctxSig = ''; return; }
   if (S.mode === 'attackmove') { commandAt(p, true); return; }
-  if (S.mode.startsWith('place:')) { const type = S.mode.slice(6); if (touch) { UI.placeAt = { x: p.x, y: p.y }; UI.placeSpot = freeSpot(type, p.x, p.y); UI.ctxSig = ''; return; } const b = placeFree(type, p.x, p.y); if (b && !shift) { S.mode = 'normal'; UI.placeSpot = null; UI.selBuilding = b.id; } UI.ctxSig = ''; UI.dirty = true; return; }
+  if (S.mode.startsWith('place:')) { const type = S.mode.slice(6); if (TM.on) { tmPlaceTap(type, p); return; } if (touch) { UI.placeAt = { x: p.x, y: p.y }; UI.placeSpot = freeSpot(type, p.x, p.y); UI.ctxSig = ''; return; } const b = placeFree(type, p.x, p.y); if (b && !shift) { S.mode = 'normal'; UI.placeSpot = null; UI.selBuilding = b.id; } UI.ctxSig = ''; UI.dirty = true; return; }
+  if (TM.on) { tmTap(p); return; }
   const own = pickUnit(p, 1);
   if (own && !TYPES[own.type].civilian) {
     const now = performance.now();
     if (UI.lastTap.id === own.id && now - UI.lastTap.t < 350) { S.selected = combatants(1).filter(u => u.type === own.type && inView(u)).map(u => u.id); }
     else if (shift || (touch && UI.boxMode)) S.selected = S.selected.includes(own.id) ? S.selected.filter(i => i !== own.id) : [...S.selected, own.id];
     else S.selected = own.team === 1 && BANNERS[own.type] ? heroWithRetinue(own) : [own.id];
-    UI.lastTap = { t: now, id: own.id }; UI.selBuilding = null; UI.selPlot = null; UI.dirty = true; return;
+    UI.lastTap = { t: now, id: own.id }; UI.selBuilding = null; UI.selPlot = null; UI.selWall = null; UI.selKeep = false; UI.dirty = true; return;
   }
   if (touch && selectedUnits().length) { const so = pickStructure(p, 1); if (!(so && so.kind === 'building') && !pickPlot(p)) { commandAt(p); return; } }
   const st = pickStructure(p, 1);
-  if (st && st.kind === 'building') { UI.selBuilding = st.b.id; UI.selPlot = null; S.selected = []; if (!UI.ctxOpen) command('ctx'); UI.dirty = true; return; }
+  if (st && st.kind === 'building') { UI.selBuilding = st.b.id; UI.selPlot = null; UI.selWall = null; UI.selKeep = false; S.selected = []; if (!UI.ctxOpen) command('ctx'); UI.dirty = true; return; }
   const pl = pickPlot(p);
-  if (pl) { UI.selPlot = pl.idx; UI.selBuilding = null; S.selected = []; if (!UI.ctxOpen) command('ctx'); UI.dirty = true; return; }
-  const eu = pickUnit(p, -1); if (eu) { UI.inspect = eu.id; S.selected = []; UI.selBuilding = null; UI.selPlot = null; if (!UI.ctxOpen) command('ctx'); UI.ctxSig = ''; UI.dirty = true; return; }
+  if (pl) { UI.selPlot = pl.idx; UI.selBuilding = null; UI.selWall = null; UI.selKeep = false; S.selected = []; if (!UI.ctxOpen) command('ctx'); UI.dirty = true; return; }
+  const eu = pickUnit(p, -1); if (eu) { UI.inspect = eu.id; S.selected = []; UI.selBuilding = null; UI.selPlot = null; UI.selWall = null; UI.selKeep = false; if (!UI.ctxOpen) command('ctx'); UI.ctxSig = ''; UI.dirty = true; return; }
+  // v1.2: eigene Mauer, Tor, Burg oder Trümmer – nach Feinden, damit ein Feind vor der Mauer angeklickt werden kann
+  if (st && (st.kind === 'wall' || st.kind === 'gate' || st.kind === 'keep')) { burgSelect(st.kind === 'keep' && pickRubbleWall(p) || st); UI.cmdSig = ''; return; }
+  { const rw = pickRubbleWall(p); if (rw) { burgSelect(rw); UI.cmdSig = ''; return; } }
   const est = pickStructure(p, -1); if (est && est.kind === 'building') { UI.selBuilding = est.b.id; S.selected = []; UI.dirty = true; return; }
-  if (!shift) { S.selected = []; UI.selBuilding = null; UI.selPlot = null; UI.dirty = true; }
+  if (!shift) { S.selected = []; UI.selBuilding = null; UI.selPlot = null; UI.selWall = null; UI.selKeep = false; UI.dirty = true; if (isCompact()) { if (UI.ctxOpen) ctxClose(); if (UI.rosterOpen) { UI.rosterOpen = false; UI.rosterSig = ''; } } }
 }
 function bIcon(type, glyph) { if (BUILD_ART[type]) return `<img class="bimg" src="${BUILD_ART[type]}" alt="">`; if (GFX.mode === '3d' && r3Supported()) { const u = r3BuildingIcon(type, 1); if (u) return `<img class="bimg" src="${u}" alt="">`; } return glyph; }
 function panK() { return R3.active ? r3PanScale() : { x: 1 / VIEW.s, y: 1 / (VIEW.s * TILT) }; }
@@ -11985,7 +12150,7 @@ function bindInput() {
     const d = UI.drag; if (!d) return;
     if (Math.hypot(pt.x - d.sx, pt.y - d.sy) > 9) d.moved = true;
     if (!d.moved) return;
-    if (d.btn === 0 && (!d.touch || UI.boxMode)) d.box = true;
+    if (d.btn === 0 && ((!d.touch && !TM.on) || UI.boxMode)) d.box = true;
     else if (d.touch || d.btn === 1 || d.btn === 2) { const k = panK(); cam.x = d.cam.x - (pt.x - d.sx) * k.x; cam.y = d.cam.y - (pt.y - d.sy) * k.y; clampCam(); }
   });
   const up = e => {
@@ -11996,7 +12161,7 @@ function bindInput() {
     if (d.box) { const x0 = Math.min(d.x, p.x), x1 = Math.max(d.x, p.x), y0 = Math.min(d.y, p.y), y1 = Math.max(d.y, p.y), q = canvasPt(e), sx0 = Math.min(d.sx, q.x), sx1 = Math.max(d.sx, q.x), sy0 = Math.min(d.sy, q.y), sy1 = Math.max(d.sy, q.y); const hits = S.units.filter(u => { if (u.team !== 1 || TYPES[u.type].civilian) return false; if (R3.active) { const sp = r3Project(u.x, u.y, 6); return sp.x >= sx0 && sp.x <= sx1 && sp.y >= sy0 && sp.y <= sy1; } return u.x >= x0 && u.x <= x1 && u.y >= y0 && u.y <= y1; }).map(u => u.id); S.selected = d.shift ? [...new Set([...S.selected, ...hits])] : hits; UI.selBuilding = null; UI.selPlot = null; UI.dirty = true; return; }
     if (d.moved) return;
     if (d.btn === 2) { if (S.mode !== 'normal') { S.mode = 'normal'; UI.placeAt = null; UI.placeSpot = null; UI.ctxSig = ''; UI.dirty = true; return; } commandAt(p); return; }
-    if (d.btn === 0) handleTap(p, d.touch, d.shift);
+    if (d.btn === 0) handleTap(p, d.touch || TM.on, d.shift);
   };
   C0.addEventListener('pointerup', up); C0.addEventListener('pointercancel', e => { UI.pointers.delete(e.pointerId); UI.drag = null; UI.pinch = null; });
   C0.addEventListener('pointerleave', () => { UI.mouseScreen = null; });
@@ -12007,7 +12172,8 @@ function bindInput() {
   $('btnSpeed').addEventListener('click', () => { if (!S) return; S.speed = S.speed === 1 ? 2 : S.speed === 2 ? .5 : 1; UI.dirty = true; });
   $('btnMenu').addEventListener('click', () => { if (S) showMenu(); });
   $('btnLog').addEventListener('click', () => $('log').classList.toggle('hidden'));
-  $('objectives').addEventListener('click', () => $('objectives').classList.toggle('min'));
+  $('objectives').addEventListener('click', e => { if (e.target.closest('button')) return; $('objectives').classList.toggle(isPhoneUI() ? 'full' : 'min'); });
+  $('log').addEventListener('click', () => { if (isCompact()) $('log').classList.add('hidden'); });
   $('dialogue').addEventListener('click', () => nextDialogue());
   window.addEventListener('keydown', e => {
     if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
@@ -12015,7 +12181,7 @@ function bindInput() {
     if (!S || UI.screen !== 'battle') return;
     if (e.shiftKey && /^Digit[1-9]$/.test(e.code) && S.status === 'playing') { const rt = rosterTypes()[+e.code.slice(5) - 1]; if (rt) { e.preventDefault(); rosterClick(rt, false); } return; }
     if (k === ' ') { e.preventDefault(); $('btnPause').click(); return; }
-    if (k === 'escape') { if (S.mode !== 'normal') { S.mode = 'normal'; UI.placeAt = null; UI.placeSpot = null; UI.ctxSig = ''; } else if ($('screen').classList.contains('hidden')) { S.selected = []; UI.selBuilding = null; UI.selPlot = null; } UI.dirty = true; return; }
+    if (k === 'escape') { if (S.mode !== 'normal') { S.mode = 'normal'; UI.placeAt = null; UI.placeSpot = null; UI.ctxSig = ''; } else if ($('screen').classList.contains('hidden')) { S.selected = []; UI.selBuilding = null; UI.selPlot = null; UI.selWall = null; UI.selKeep = false; } UI.dirty = true; return; }
     if (S.status !== 'playing') return;
     const map = { '1': () => queueUnit('sword'), '2': () => queueUnit('archer'), '3': () => queueUnit('rider'), '7': () => skillButton('hero', 'forward'), '8': () => skillButton('ranger', 'salvo'), '9': () => skillButton('guardian', 'shieldwall'), '4': () => focusHero('hero'), '5': () => focusHero('ranger'), '6': () => focusHero('guardian'), a: () => command('attack'), h: () => command('stance'), v: () => command('form'), x: () => command('retreat'), e: () => command('army'), g: () => command('gate'), f: () => skillButton('hero', 'firestorm'), r: () => skillButton('hero', 'warcry'), t: () => skillButton('hero', 'emberblade'), l: () => skillButton('ranger', 'volley'), k: () => skillButton('ranger', 'hawk'), j: () => skillButton('ranger', 'shadowstep'), b: () => skillButton('guardian', 'oath'), n: () => skillButton('guardian', 'taunt'), m: () => skillButton('guardian', 'bulwark') };
     if (map[k]) { map[k](); UI.dirty = true; }
@@ -12053,14 +12219,15 @@ function rosterBar() {
     note('Neu: Heerschau – eine Truppenart antippen wählt alle; erneut antippen springt hin. Heldenkarte antippen wählt den Helden mit seinem Gefolge.');
     toast(compact ? '⚑ Neu: „Armee“ öffnet die Heerschau – „Aufteilen“ gibt jedem Helden ein Gefolge.' : '⚑ Neu: Heerschau oben – „Aufteilen“ gibt jedem Helden ein Gefolge.'); }
   const onOf = t => { const set = rosterUnits(t, UI.rosterAll); return set.length > 0 && set.every(u => selSet.has(u.id)); };
-  const sig = (open ? 'o' : 'c') + types.map(t => t + (cnt[t] || 0) + '/' + (inB[t] || 0) + (onOf(t) ? '*' : '')).join() + '|' + (UI.rosterAll ? 1 : 0) + '|' + (heroesUp && free ? 1 : 0) + '|' + total + (pulse ? 'p' : '');
+  const sig = (open ? 'o' : 'c') + (compact ? 'C' : '') + types.map(t => t + (cnt[t] || 0) + '/' + (inB[t] || 0) + (onOf(t) ? '*' : '')).join() + '|' + (UI.rosterAll ? 1 : 0) + '|' + (heroesUp && free ? 1 : 0) + '|' + total + (pulse ? 'p' : '');
   if (sig === UI.rosterSig) return; UI.rosterSig = sig;
   if (!open || !total) { el.innerHTML = ''; el.classList.add('empty'); return; }
   el.classList.remove('empty');
   el.innerHTML = `<button class="rc all" data-roster="all" title="Alle Truppen und Helden wählen (E)"><b>⚑ Alle</b><small>${total}</small></button>` +
     types.map((t, i) => { const n = cnt[t] || 0, b = inB[t] || 0; return `<button class="rc ${onOf(t) ? 'on' : ''}" data-roster="${t}" title="${esc(TYPES[t].name)}: alle auf der Karte wählen · erneut: Kamera springt hin · Umschalt-Klick oder lange drücken: hinzufügen${i < 9 ? ' · Umschalt+' + (i + 1) : ''}"><i style="background-image:url(${portrait(t)})"></i><span><b>${TYPES[t].short}</b><small>${UI.rosterAll ? n + b : n}${b && !UI.rosterAll ? `<em>+${b}</em>` : ''}</small></span></button>`; }).join('') +
     (Object.keys(inB).length ? `<button class="rc tog ${UI.rosterAll ? 'on' : ''}" data-roster="withbanner" title="Auch Truppen im Gefolge der Helden wählen">+⚑</button>` : '') +
-    (heroesUp && free ? `<button class="rc auto${pulse ? ' pulse' : ''}" data-roster="auto" title="Freie Truppen auf die drei Banner verteilen: Nahkampf und Reiter zu Alaric, Schützen zu Lyra, Speere, Garde und Belagerung zu Borin">⚑ Aufteilen</button>` : '');
+    (heroesUp && free ? `<button class="rc auto${pulse ? ' pulse' : ''}" data-roster="auto" title="Freie Truppen auf die drei Banner verteilen: Nahkampf und Reiter zu Alaric, Schützen zu Lyra, Speere, Garde und Belagerung zu Borin">⚑ Aufteilen</button>` : '') +
+    (compact ? '<button class="rc rx" data-roster="close" title="Heerschau schließen" aria-label="Heerschau schließen">✕</button>' : '');
 }
 function rosterClusters(units) {
   const out = [];
@@ -12071,6 +12238,7 @@ function selectAllTroops() { S.selected = combatants(1).map(u => u.id); UI.selBu
 function rosterClick(k, add) {
   if (UI.lpDone) { UI.lpDone = false; return; }
   if (!S) return;
+  if (k === 'close') { UI.rosterOpen = false; UI.rosterSig = ''; return; }
   if (k === 'all') selectAllTroops();
   else if (k === 'withbanner') UI.rosterAll = !UI.rosterAll;
   else if (k === 'auto') { UI.splitHint = 0; autoBanners(); }
@@ -12257,7 +12425,7 @@ const HELP_HOW = [
   { re: /Steinbruch/, at: HELP_AT.plot('stone'), more: () => S.buildings.some(b => b.team === 1 && b.type === 'quarry' && b.hp > 0) ? '' : helpNeed(BUILDINGS.quarry.price), how: `Tippe vor der Mauer den Bauplatz bei den Felsen an und wähle „Steinbruch“ (${helpPrice('quarry')}). Das Ziel zählt, sobald er fertig gebaut ist – auch wenn er später zerstört wird. Bau ihn dann trotzdem neu: Ohne Stein gibt es keine Grenzburg.` },
   { re: /Banner aufteilen/, how: 'Tippe unten in der Heerschau-Leiste auf „Aufteilen“: Jeder Held bekommt ein Gefolge. Danach wählt ein Tipp auf die Heldenkarte den Helden samt Truppen. Nebenziel – für den Fortschritt nicht nötig.' },
   { re: /Zwei Minen sichern/, at: HELP_AT.mine, how: 'Schicke eine Gruppe zu einer Mine (Förderturm mit Fahne) und lass sie dort stehen, bis die Fahne wechselt – etwa 7 Sekunden, solange kein Gegner daneben steht. Jede Mine bringt 18 Gold je 5 Sekunden und Eisen. Einmal zwei gesichert, bleibt das Ziel erfüllt.' },
-  { re: /zur Grenzburg ausbauen/, at: HELP_AT.keep, more: () => S.fortUp || (S.fortLevel || 1) >= 2 ? '' : helpNeed(FORT_LEVELS[2].price), how: `Öffne rechts unten den Reiter „Festung“ und tippe auf den Ausbau zur Grenzburg (${priceText(FORT_LEVELS[2].price)}, ${FORT_LEVELS[2].time} Sekunden). Stein liefert der Steinbruch, Eisen die Minen. Fehlt etwas, zeigt der Knopf, wie viel; eine Schmiede verbraucht Eisen – lass sie bei Bedarf ruhen („Ⅱ Waffen ruhen“).` },
+  { re: /zur Grenzburg ausbauen/, at: HELP_AT.keep, more: () => S.fortUp || (S.fortLevel || 1) >= 2 ? '' : helpNeed(FORT_LEVELS[2].price), how: `Tippe die Burg in der Mitte an – oder öffne den Reiter „Festung“ (Touch: „⚒ Bauen“ → „Burg“) – und wähle „Ausbau zur Grenzburg“ (${priceText(FORT_LEVELS[2].price)}, ${FORT_LEVELS[2].time} Sekunden). Stein liefert der Steinbruch, Eisen die Minen. Fehlt etwas, zeigt der Knopf, wie viel; eine Schmiede verbraucht Eisen – lass sie bei Bedarf ruhen („Ⅱ Waffen ruhen“).` },
   { re: /^Feindliche Vorposten:/, at: HELP_AT.outpost, how: 'Jeder stehende Vorposten macht die Wellen 10 % stärker und schickt Raubzüge. Zerstöre ihn mit einer starken Gruppe: +150 Gold und Punkte.' },
   { re: /Vorposten/, at: HELP_AT.outpost, how: 'Ein Wachturm mit Wachen im Hinterland, von dem alle 4 Minuten Raubzüge kommen. Greife ihn mit einer starken Gruppe an; zerstört bringt er +150 Gold und +1 Ruhm. Nebenziel.' },
   { re: /Großangriff überstehen/, at: HELP_AT.waveOr(HELP_AT.gate), how: 'Drei Großangriffe mit Rammböcken. Greife die Rammböcke zuerst an – mit Reitern, Borin oder Alarics Feuersturm –, sonst zerschlagen sie das Tor. Borins „Unbeugsamer Wall“ repariert Mauern und Tor.' },
@@ -12464,7 +12632,8 @@ function helpBasics() {
   <li>Zerstörte oder beschädigte Gebäude: antippen → Reparieren, oder Borins „Unbeugsamer Wall“.</li></ul>
   <h3>Gebäude</h3><table class="htab"><tr><th>Gebäude</th><th>Kosten</th><th>Nutzen</th></tr>${bl.map(k => `<tr><td>${esc(BUILDINGS[k].icon || '')} ${esc(BUILDINGS[k].name)}</td><td>${esc(helpPrice(k))}</td><td>${esc(BUILDINGS[k].text || '')}</td></tr>`).join('')}</table>
   <h3>Festung, Nachschub und Hinterland</h3><ul>
-  <li>Festungsstufen im Reiter „Festung“: Wachfeste → Grenzburg (${priceText(FORT_LEVELS[2].price)}; stärkere Mauern, größeres Gebiet, Gebäudestufe 3, Heldenhalle) → Zitadelle (${priceText(FORT_LEVELS[3].price)}; Mauergeschütze, neue Truppen als Veteranen).</li>
+  <li><b>Mauern und Tor:</b> antippen → „Reparieren“; nach einer Zerstörung „Wieder aufbauen“ (Stein und Gold), sobald keine Feinde davor stehen. „Alle instand setzen“ (Burg antippen oder Reiter „Festung“) erledigt alles auf einmal. Borins „Unbeugsamer Wall“ repariert beschädigte Stücke ohne Kosten.</li>
+  <li>Festungsstufen – Burg antippen oder Reiter „Festung“: Wachfeste → Grenzburg (${priceText(FORT_LEVELS[2].price)}; stärkere Mauern, größeres Gebiet, Gebäudestufe 3, Heldenhalle) → Zitadelle (${priceText(FORT_LEVELS[3].price)}; Mauergeschütze, neue Truppen als Veteranen).</li>
   <li>Nachschub kommt nach Zeitplan; die Uhr steht im Zielfenster. „Rufen · 150“ holt ihn sofort. Ist das Truppenlimit voll, wartet der Rest vor dem Tor.</li>
   <li>Minen und Stellungen erobert man, indem Truppen danebenstehen, bis die Fahne wechselt. Bestienhorte und Ruinen im Hinterland bewachen Beute: Gold, Rohstoffe, Erfahrung und Ausrüstung.</li>
   <li>Gegnerische Vorposten schicken Raubzüge gegen deine Wirtschaft. Der Gegner wird mit jedem Akt stärker.</li>
@@ -12482,9 +12651,19 @@ function helpTroops() {
   <h3>Heerschau, Gefolge und Banner</h3><ul><li>Die Heerschau-Leiste unten wählt mit einem Tipp alle Truppen einer Art; erneut getippt springt die Kamera hin.</li><li>„Aufteilen“ gibt jedem Helden ein Gefolge. Die Heldenkarte wählt dann den Helden mit seinen Truppen; ein Befehl gilt für alle. Der Held allein geht ohne Gefolge.</li><li>Ab Heldenstufe 4 führt jeder Held sein Gefolge mit einem Bannerbefehl: Vorwärts! (7), Salve (8), Schildwall (9).</li></ul>`;
 }
 function helpControls() {
-  return `<h3>Maus und Tastatur</h3><ul><li>Linksklick wählt, Ziehen zieht einen Rahmen, Rechtsklick bewegt oder greift an, Doppelklick wählt alle Truppen dieser Art.</li><li>Kamera: Pfeiltasten oder W, Q, S, D; Mausrad zoomt.</li><li><kbd>F1</kbd> oder <kbd>?</kbd> öffnet diese Hilfe, <kbd>Esc</kbd> schließt sie. <kbd>Leertaste</kbd> pausiert.</li></ul>
+  return `<h3>Touch-Modus (iPhone, iPad, Android)</h3>${ctrlRow()}<p>Startet auf Touch-Geräten von selbst. Umschalten jederzeit hier, im Titel oder im Pause-Menü (⚙). Ein Spielstand funktioniert in beiden Arten.</p><ul>
+  <li><b>Drei Heere:</b> Unten stehen Alaric, Lyra und Borin. Jeder führt ein Heer: Schwertkämpfer, Miliz und Reiter laufen mit Alaric, Bogenschützen und Waldhüter mit Lyra, Speerträger, schwere Infanterie, Gipfelgarde, Belagerung und Heilerinnen mit Borin. Neue Truppen laufen von selbst zu ihrem Helden.</li>
+  <li><b>Zwei Tipps:</b> Heer antippen, dann Ziel antippen. Feind = angreifen, Gelände oder Mine = hinmarschieren und unterwegs kämpfen. Noch einmal aufs gewählte Heer tippen zeigt es auf der Karte. „Alle“ schickt alle Heere zugleich.</li>
+  <li><b>Befehle:</b> ⚔ Angriff (auf den nächsten sichtbaren Feind), ⚓ Halten (stehen bleiben und wehren), ↶ Zurück (zur Burg). ✕ hebt die Auswahl auf.</li>
+  <li><b>Fähigkeiten:</b> die Bilder neben den Befehlen. Antippen: Der Held zielt selbst auf die größte Feindgruppe in Reichweite. Lange drücken: selbst ein Ziel antippen.</li>
+  <li><b>⚒ Bauen</b> öffnet ein Blatt mit Truppen, Bauen, Burg, Vorrat und Heer. Solange es offen ist, läuft das Spiel in Zeitlupe (¼×). Beim Bauen schlägt das Spiel einen guten Platz vor (grün): „Hier bauen“ tippen oder einen anderen Ort antippen.</li>
+  <li><b>Heer-Reiter:</b> Truppenarten einem anderen Helden geben. Stehender Nachschub bildet Gefallene nach, solange Gold reicht.</li>
+  <li><b>Fällt ein Held,</b> bleibt sein Heer stehen und hört weiter auf Befehle. Kehrt er zurück, sammelt er es wieder ein. „↺ 150 ✦“ auf seiner Karte belebt ihn, sobald die Uhr abgelaufen ist.</li>
+  <li>Gebäude und Bauplätze antippen öffnet sie, wenn kein Heer gewählt ist – mit gewähltem Heer ist jeder Tipp auf die Karte ein Marschbefehl. Ist ein Fenster offen, schließt der erste Tipp auf die Karte nur das Fenster.</li>
+  <li>Ein Finger verschiebt die Karte, zwei Finger zoomen, die Minikarte antippen springt dorthin.</li></ul>
+  <h3>Maus und Tastatur</h3><ul><li>Linksklick wählt, Ziehen zieht einen Rahmen, Rechtsklick bewegt oder greift an, Doppelklick wählt alle Truppen dieser Art.</li><li>Kamera: Pfeiltasten oder W, Q, S, D; Mausrad zoomt.</li><li><kbd>F1</kbd> oder <kbd>?</kbd> öffnet diese Hilfe, <kbd>Esc</kbd> schließt sie. <kbd>Leertaste</kbd> pausiert.</li></ul>
   <table class="htab"><tr><th>Taste</th><th>Befehl</th></tr><tr><td><kbd>A</kbd></td><td>Angriffsbefehl: Ziel wählen, die Truppen kämpfen sich dorthin</td></tr><tr><td><kbd>H</kbd></td><td>Haltung wechseln (angriffslustig · Stellung halten · verteidigen)</td></tr><tr><td><kbd>V</kbd></td><td>Formation wechseln</td></tr><tr><td><kbd>X</kbd></td><td>Rückzug</td></tr><tr><td><kbd>E</kbd></td><td>ganze Armee wählen</td></tr><tr><td><kbd>G</kbd></td><td>Tor offen halten oder schließen (geschlossen lässt es nur eigene Truppen durch)</td></tr><tr><td><kbd>1</kbd>–<kbd>3</kbd></td><td>Schwertkämpfer, Bogenschützen, Reiter ausbilden</td></tr><tr><td><kbd>4</kbd>–<kbd>6</kbd></td><td>Alaric, Lyra, Borin wählen</td></tr><tr><td><kbd>F</kbd> <kbd>R</kbd> <kbd>T</kbd></td><td>Alarics Fähigkeiten</td></tr><tr><td><kbd>L</kbd> <kbd>K</kbd> <kbd>J</kbd></td><td>Lyras Fähigkeiten</td></tr><tr><td><kbd>B</kbd> <kbd>N</kbd> <kbd>M</kbd></td><td>Borins Fähigkeiten</td></tr><tr><td><kbd>7</kbd> <kbd>8</kbd> <kbd>9</kbd></td><td>Bannerbefehle (ab Heldenstufe 4)</td></tr><tr><td><kbd>⇧</kbd> + <kbd>1</kbd>–<kbd>9</kbd></td><td>Truppenart aus der Heerschau wählen</td></tr></table>
-  <h3>iPhone und iPad</h3><ul><li>Antippen wählt, danach das Ziel antippen. Ein Finger verschiebt die Karte, zwei Finger zoomen.</li><li>„Rahmen“ in der Befehlsleiste schaltet auf Mehrfachauswahl.</li><li>Oben rechts: „?“ Hilfe, Chronik, Spieltempo, Pause und Menü. Unter den Zielen öffnet „Wie geht das?“ die Erklärung zum aktuellen Akt.</li><li>Das Spiel über eine normale HTTPS-Webseite in Safari öffnen; Dateivorschauen wie SharePoint führen kein JavaScript aus.</li></ul>`;
+  <h3>iPhone und iPad</h3><ul><li><b>Zurück aus jedem Fenster:</b> ✕ oben rechts im Fenster, ein Tipp auf eine freie Stelle der Karte oder die Zurück-Geste des Browsers. Ist kein Fenster offen, öffnet „Zurück“ das Pause-Menü – „Weiter“ führt ins Spiel.</li><li>Ohne Touch-Modus: „⚒ Festung“ in der Befehlsleiste öffnet und schließt das Fenster für Ausbildung, Festung, Wirtschaft und Bauen.</li><li><b>Am besten quer halten:</b> Dann bleibt mehr vom Schlachtfeld frei. Im Hochformat zeigt das Zielfenster nur die aktuelle Aufgabe – antippen klappt alle Ziele auf.</li><li><b>Vollbild ohne Browserleisten:</b> In Safari „Teilen“ → „Zum Home-Bildschirm“. Die App auf dem Home-Bildschirm hat eigene Spielstände: vorher im Menü „Exportieren“, dort „Laden / Import“. Das Passwort dort einmal neu eingeben.</li><li>Antippen wählt, danach das Ziel antippen. Ein Finger verschiebt die Karte, zwei Finger zoomen.</li><li>„Rahmen“ in der Befehlsleiste schaltet auf Mehrfachauswahl.</li><li>Oben rechts: „?“ Hilfe, Chronik, Spieltempo, Pause und Menü. Unter den Zielen öffnet „Wie geht das?“ die Erklärung zum aktuellen Akt.</li><li>Das Spiel über eine normale HTTPS-Webseite in Safari öffnen; Dateivorschauen wie SharePoint führen kein JavaScript aus.</li></ul>`;
 }
 function helpEndless() {
   return `<p>Ein Spielmodus ohne Ende, erreichbar über den Titelbildschirm. Die Runde endet, wenn deine Zitadelle fällt.</p><ul>
@@ -12493,13 +12672,19 @@ function helpEndless() {
   <li><b>Wellen:</b> Das Zielfenster zeigt die Uhr, ab 1:30 vorher auch Richtung, Rammbock und Splitterträger. Eine Welle gilt als überstanden, wenn ihre Krieger gefallen sind oder fliehen.</li>
   <li><b>Splitterträger</b> führen jede 5. Welle an: Glutbrecher (Mauern und Tore), Aschenhexe (heilt, Glutschilde), Rudelführer (Wölfe), Brandmeister (Flächenbrand), Schattenreiter (Angriffe auf die Wirtschaft). Besiegt: Gold, Erfahrung und Ausrüstung.</li>
   <li><b>Segen:</b> Nach jeder 5. Welle wählst du einen von drei Segen, gültig bis zum Ende der Runde.</li>
-  <li><b>Hinterland:</b> Vorposten entstehen und machen Wellen stärker; Steinbrüche und Erzminen erschöpfen sich, Wald wächst nach.</li>
+  <li><b>Hinterland:</b> Vorposten entstehen und machen Wellen stärker; Steinbrüche (1.100 Stein) und Erzminen (900 Eisen) erschöpfen sich und liefern danach noch 30 %. „Neu erschließen“ im Gebäudefenster füllt sie gegen Gold wieder auf, die Stufe bleibt. Wald wächst nach.</li>
   <li><b>Punkte:</b> 100 je Welle, 2 je Feind, 300 je Splitterträger, 150 je Vorposten, dazu gehaltene Minen – mal Tempo-Faktor. Die zehn besten Runden je Code stehen in der Bestenliste dieses Geräts.</li></ul>`;
 }
 function helpFaq() {
   const q = (t, a) => `<details class="hch"><summary>${esc(t)}</summary><p>${a}</p></details>`;
   return `<p>Die häufigsten Stolpersteine – und was hilft. Im Gefecht zeigt der Reiter „Aktuelle Aufgabe“ jedes offene Ziel mit Erklärung und dem Knopf „Zeigen“.</p>
   ${q('Der Akt geht nicht weiter.', 'Sieh ins Zielfenster: Alle Hauptziele (ohne ✦) brauchen ein Häkchen, und manche Akte haben eine Mindestdauer. Nebenziele (✦) sind freiwillig. Ab Version 1.1 bleiben einmal erfüllte Bauziele erfüllt, auch wenn das Gebäude später zerstört wird. Hängt ein Akt lange, gibt das Spiel von selbst einen Tipp.')}
+  ${q('Wie baue ich die Grenzburg?', `Die Burg in der Mitte antippen – oder Reiter „Festung“ (Touch: „⚒ Bauen“ → „Burg“). Oben steht „Ausbau zur Grenzburg“: ${priceText(FORT_LEVELS[2].price)}, ${FORT_LEVELS[2].time} Sekunden. Grau heißt, es fehlt noch etwas – die rote Zahl zeigt was. Danach folgt die Zitadelle.`)}
+  ${q('Eine Mauer ist eingestürzt – kann ich sie wieder aufbauen?', 'Ja. Das Mauerstück (die Trümmer) oder das Tor antippen → „Wieder aufbauen“. Das kostet Stein und etwas Gold und dauert rund 13 Sekunden; stehen Feinde direkt davor, erst vertreiben. Beschädigte Stücke: „Reparieren“. Alles auf einmal: „Alle instand setzen“ beim Antippen der Burg oder im Reiter „Festung“.')}
+  ${q('Endlose Wacht: Mein Steinbruch ist erschöpft.', 'Ein Steinbruch hat 1.100 Stein, eine Erzmine 900 Eisen. Danach liefern sie noch 30 %. „⛏ Neu erschließen“ im Gebäudefenster füllt das Vorkommen gegen Gold wieder auf (200 Gold je Stufe), die Stufe bleibt erhalten. Alternativ an frischen Felsen einen neuen Steinbruch bauen.')}
+  ${q('Touch: Wie bewege ich mein Heer?', 'Unten dein Heer antippen (Alaric, Lyra, Borin oder „Alle“), dann das Ziel auf der Karte antippen: einen Feind, eine Mine oder freies Gelände. Die Truppen laufen mit ihrem Helden und kämpfen unterwegs. Mehr unter „Steuerung“.')}
+  ${q('Ich spiele am PC und sehe die Touch-Leiste – oder am Handy die alte Befehlsleiste.', 'Pause-Menü (⚙) → „Steuerung“: „Maus und Tastatur“ für Windows und Mac, „Touch“ für iPhone, iPad und Android. „Automatisch“ wählt nach dem Gerät.')}
+  ${q('Am Handy: Wie komme ich aus einem Fenster wieder heraus?', 'Jedes Fenster hat oben rechts ein ✕. Das Festungsfenster schließt auch ein Tipp auf eine freie Stelle der Karte oder der Knopf „⚒ Festung“ in der Befehlsleiste. Die Zurück-Geste des Browsers (vom linken Rand wischen) schließt immer das oberste Fenster; ist keines offen, erscheint das Pause-Menü – „Weiter“ führt zurück ins Spiel. Quer gehalten bleibt mehr vom Schlachtfeld sichtbar.')}
   ${q('Der Ausbau zur Grenzburg klappt nicht – mir fehlen Stein oder Eisen.', 'Öffne „Aktuelle Aufgabe“: Unter dem Ziel steht, was genau fehlt und warum. Häufigste Ursachen: Hunger (Bewohner wandern ab, dann fehlen dem Steinbruch die Arbeiter), keine freien Bewohner (baue ein Wohnhaus) oder eine Schmiede, die das Eisen zu Waffen verarbeitet (antippen, „Ⅱ Waffen ruhen“). Eisen liefern auch die eroberten Minen.')}
   ${q('Hunger – was jetzt?', 'Baue sofort ein bis zwei Gehöfte (60 Gold, 40 Holz) oder Jagdhütten am Waldrand. Sie bekommen als Erste Arbeiter, und sechs Burgleute bleiben auch im Hunger. Bilde so lange keine neuen Truppen aus: Jeder Soldat isst. Reicht die Nahrung nicht, verlassen einfache Soldaten nach und nach die Wacht – bis Erzeugung und Verbrauch wieder passen. Faustregel: ein Gehöft ernährt rund 15 Soldaten.')}
   ${q('Eine Angriffswelle zählt nicht.', 'Eine Welle zählt, wenn ihre Krieger gefallen sind oder fliehen. Stehen nach Minuten noch einzelne Gegner irgendwo, zeigt „Zeigen“ im Reiter „Aktuelle Aufgabe“ sie dir – oder du siehst sie als rote Punkte auf der Minikarte. Weit abgeschlagene Nachzügler zählen nach drei Minuten von selbst.')}
@@ -12507,7 +12692,7 @@ function helpFaq() {
   ${q('Mir fehlen Gold, Stein oder Eisen.', 'Gold: Minen erobern (+18 je 5 Sekunden), Wohnhäuser bauen (mehr Bewohner, mehr Steuern), Ruinen und Horte plündern. Stein: Steinbruch, notfalls zwei. Eisen: Minen und Erzmine. Der Reiter „Wirtschaft“ zeigt, was fehlt und wer arbeitet.')}
   ${q('Ich kann keine Truppen ausbilden.', 'Prüfe oben „Truppen“: Ist das Limit erreicht, bau ein Gehöft (+6 je Stufe). Fußtruppen und Reiter brauchen Waffen aus der Schmiede. Manche Truppen gibt es erst nach bestimmten Kapiteln.')}
   ${q('Ein Held ist gefallen.', 'Er kehrt nach einer Wartezeit zurück; mit Zitadelle holst du ihn danach in der Heldenleiste zurück (150 Gold, mit Heldenhalle 75). In Kapitel IV darf Alaric, in Kapitel V die befreite Lyra nicht fallen.')}
-  ${q('Meine Zitadelle fällt immer.', 'Stell das Heer an das bedrohte Tor, bau Wachtürme, repariere Mauern und Tor (Gebäude antippen oder Borins „Unbeugsamer Wall“) und greif Rammböcke zuerst an. Eine neue Kampagne kannst du auf „Leicht“ beginnen.')}
+  ${q('Meine Zitadelle fällt immer.', 'Stell das Heer an das bedrohte Tor, bau Wachtürme, repariere Mauern und Tor (Mauerstück oder Tor antippen, „Alle instand setzen“ oder Borins „Unbeugsamer Wall“) – zerstörte Stücke lassen sich wieder aufbauen und greif Rammböcke zuerst an. Eine neue Kampagne kannst du auf „Leicht“ beginnen.')}
   ${q('Ein Fenster mit einer Entscheidung ist offen.', 'Das Spiel pausiert, bis du eine Möglichkeit wählst. Danach geht es sofort weiter.')}
   ${q('Das Bild ruckelt.', 'Im Menü unter „Grafik“ „3D · mittel“ oder eine der 2D-Stufen wählen.')}
   ${q('Wo ist mein Spielstand?', 'Gespeichert wird automatisch bei jedem Aktwechsel und nach jeder Mission. „Fortsetzen“ im Titel lädt den neuesten Stand; im Menü gibt es drei Speicherplätze sowie Export und Import.')}`;
@@ -12581,6 +12766,415 @@ window.addEventListener('keydown', e => {
 }, true);
 setInterval(() => { const b = $('btnHelp'); if (b) b.classList.toggle('pulse', !!(S && UI.helpPulse && S.time < UI.helpPulse)); }, 600);
 
+/* ===== 09e_mobile.js ===== */
+/* v1.2 · Klare Sicht – Handy-Bedienung: jedes Fenster lässt sich schließen, die Zurück-Geste führt zurück ins Spiel statt aus der Seite. */
+const SHORT_CMD = { 'Konvoi halt': 'Halt', 'Konvoi los': 'Los' };
+function isPhoneUI() { return window.matchMedia('(max-width:600px), (max-height:500px)').matches; }
+/* Festungsfenster schließen (✕, Tipp auf freie Karte, Zurück-Geste): bricht auch Bauen-Platzieren und Sammelpunkt ab */
+function ctxClose() {
+  if (S && (S.mode.startsWith('place:') || S.mode === 'rally')) { S.mode = 'normal'; UI.placeAt = null; UI.placeSpot = null; }
+  UI.selBuilding = null; UI.selPlot = null; UI.inspect = null; UI.selWall = null; UI.selKeep = false;
+  UI.ctxOpen = false; const el = $('context'); if (el) el.classList.add('collapsed'); UI.ctxSig = ''; UI.dirty = true;
+}
+/* Zurück-Geste: Ein eigener Verlaufseintrag fängt „Zurück“ ab, solange ein Gefecht läuft.
+   Er wird nur nach einer echten Eingabe gesetzt (Tippen, Klicken, Taste), damit Browser ihn nicht überspringen. */
+const BACK = { armed: false, last: '' };
+function inBattleUI() { return !!(S && MAP && UI.screen === 'battle'); }
+function backArm() {
+  if (BACK.armed || !inBattleUI()) return;
+  try { history.pushState({ eisenwacht: VERSION }, ''); BACK.armed = true; } catch (e) { /* ohne Verlauf (z. B. Vorschau): Fenster bleiben über ✕ schließbar */ }
+}
+/* schließt immer das oberste Fenster; ist keines offen, erscheint das Pause-Menü */
+function uiBack() {
+  if (HV.el) { closeHeroView(); return 'Heldenansicht'; }
+  if (UI.helpOpen) { closeHelp(); return 'Hilfe'; }
+  const ov = $('chapterOverlay'); if (ov && !ov.classList.contains('hidden')) return 'Entscheidung'; // eine Wahl ist nötig – bleibt offen
+  const sc = $('screen');
+  if (sc && !sc.classList.contains('hidden')) { const r = sc.querySelector('[data-act="resume"]'); if (r) { r.click(); return 'Menü'; } return 'Bildschirm'; }
+  if (S.mode !== 'normal') { S.mode = 'normal'; UI.placeAt = null; UI.placeSpot = null; UI.ctxSig = ''; UI.dirty = true; return 'Befehl'; }
+  if (UI.rosterOpen) { UI.rosterOpen = false; UI.rosterSig = ''; return 'Heerschau'; }
+  const lg = $('log'); if (lg && !lg.classList.contains('hidden')) { lg.classList.add('hidden'); return 'Chronik'; }
+  if (UI.ctxOpen && (isCompact() || TM.on)) { ctxClose(); return 'Festung'; }
+  if (UI.boxMode) { UI.boxMode = false; UI.dirty = true; return 'Rahmen'; }
+  if (S.selected.length || UI.selBuilding || (UI.selPlot !== null && UI.selPlot !== undefined) || UI.inspect || UI.selWall || UI.selKeep) { S.selected = []; TM.sel = null; UI.selBuilding = null; UI.selPlot = null; UI.inspect = null; UI.selWall = null; UI.selKeep = false; UI.dirty = true; return 'Auswahl'; }
+  showMenu(); return 'Pause-Menü';
+}
+window.addEventListener('popstate', () => { BACK.armed = false; if (!inBattleUI()) return; try { BACK.last = uiBack(); } catch (e) { reportError(e); } });
+for (const ev of ['pointerup', 'click', 'keydown']) document.addEventListener(ev, backArm, true);
+/* einmaliger Hinweis im Hochformat am Handy */
+setInterval(() => {
+  if (!inBattleUI() || S.status !== 'playing' || UI.tipV12 || S.time < 14) return;
+  if (!window.matchMedia('(max-width:600px) and (orientation:portrait)').matches) return;
+  UI.tipV12 = true; let seen = false; try { seen = !!localStorage.getItem('eisenwacht-tipp-v12'); localStorage.setItem('eisenwacht-tipp-v12', '1'); } catch (e) { /* privater Modus */ }
+  if (seen) return;
+  note('Tipp fürs Handy: quer halten – dann bleibt mehr vom Schlachtfeld frei. Fenster schließen: ✕ oben rechts, Tipp auf die freie Karte oder die Zurück-Geste.');
+  toast('Tipp: Handy quer halten – mehr Schlachtfeld. ✕ oder „Zurück“ schließt Fenster.');
+}, 1000);
+
+/* ===== 09f_touch.js ===== */
+/* v1.2 · Touch-Modus für iPhone, iPad und Android.
+   Drei Heere statt Einzelauswahl: Jede Truppenart gehört fest zu einem Helden und läuft mit ihm.
+   Bedienung mit zwei Tipps (Heer, dann Ziel), drei Befehle, große Fähigkeitsknöpfe mit Zielautomatik,
+   ein Bau-Blatt mit Zeitlupe und Platzvorschlag, stehender Nachschub. Maus und Tastatur bleiben unverändert;
+   ein Spielstand funktioniert in beiden Arten. */
+const TM = { on: false, pref: 'auto', sel: null, sig: '', t: 0, lpT: 0, lpDone: false, bound: false };
+try { TM.pref = localStorage.getItem('eisenwacht-steuerung') || 'auto'; } catch (e) { /* privater Modus */ }
+const ARMY_DEFAULT = { sword: 'hero', militia: 'hero', rider: 'hero', archer: 'ranger', warden: 'ranger', spear: 'guardian', heavy: 'guardian', peakguard: 'guardian', catapult: 'guardian', medic: 'guardian' };
+const ARMY_FALLBACK = { hero: ['hero', 'guardian', 'ranger'], ranger: ['ranger', 'hero', 'guardian'], guardian: ['guardian', 'hero', 'ranger'] };
+/* ---------- Steuerungsart ---------- */
+function touchDetected() { const mm = q => window.matchMedia(q).matches; return (mm('(pointer:coarse)') || navigator.maxTouchPoints > 1) && !mm('(hover:hover) and (pointer:fine)'); }
+function touchMode() { return TM.pref === 'touch' || (TM.pref === 'auto' && touchDetected()); }
+function applyCtrl() {
+  TM.on = touchMode(); document.body.classList.toggle('tm', TM.on);
+  UI.cmdSig = ''; UI.ctxSig = ''; UI.heroSig = ''; UI.rosterSig = ''; TM.sig = ''; TM.sel = null;
+  if (S && MAP && UI.screen === 'battle') {
+    if (TM.on) { tmTick(0, true); if (UI.ctxOpen) ctxClose(); }
+    else { UI.ctxOpen = VIEW.vw > 820 && VIEW.vh > 600; $('context').classList.toggle('collapsed', !UI.ctxOpen); }
+  }
+  UI.dirty = true;
+}
+function setCtrl(p) { TM.pref = ['touch', 'mouse'].includes(p) ? p : 'auto'; try { localStorage.setItem('eisenwacht-steuerung', TM.pref); } catch (e) { /* privater Modus */ } applyCtrl(); }
+function ctrlRow() {
+  const det = touchDetected();
+  return `<div class="ctrlrow">${[['auto', 'Automatisch', det ? 'erkannt: Touch' : 'erkannt: Maus'], ['touch', 'Touch', 'iPhone · iPad · Android'], ['mouse', 'Maus und Tastatur', 'Windows · Mac']].map(([k, l, s]) => `<button class="ctrlb ${TM.pref === k ? 'on' : ''}" data-ctrl="${k}"><b>${TM.pref === k ? '✓ ' : ''}${l}</b><small>${s}</small></button>`).join('')}</div>`;
+}
+function ctrlNote() {
+  return TM.on ? '<b>Touch-Modus:</b> Unten stehen deine drei Heere – jeder Held mit seinen Truppen. Heer antippen, dann Ziel antippen: Feind = angreifen, Gelände oder Mine = hinmarschieren und unterwegs kämpfen. Darüber: Angriff, Halten, Zurück und die Fähigkeiten des Helden (antippen = zielt selbst, lange drücken = selbst zielen). „⚒ Bauen“ öffnet Truppen, Bauen, Burg, Vorrat und Heerlager; solange es offen ist, läuft das Spiel in Zeitlupe. Ein Finger verschiebt die Karte, zwei Finger zoomen. Zurück-Geste oder ✕ schließt Fenster.'
+    : '<b>Maus und Tastatur:</b> Linksklick wählen · Ziehen = Rahmen · Rechtsklick = Bewegen/Angreifen · Doppelklick = alle dieses Typs · Mausrad Zoom · Pfeiltasten/W-Q-S-D Kamera.';
+}
+/* ---------- Heere ---------- */
+function armyHeroes() { return PLAYER_HEROES.filter(t => heroUnit(t) || (S.fallen && S.fallen[t])); }
+function armyOfType(type) {
+  const want = (C && C.armyMap && C.armyMap[type]) || ARMY_DEFAULT[type] || 'hero', have = armyHeroes();
+  if (have.includes(want)) return want;
+  return (ARMY_FALLBACK[want] || PLAYER_HEROES).find(t => have.includes(t)) || null;
+}
+function armyIds(k) {
+  if (k === 'all') return combatants(1).map(u => u.id);
+  if (k === 'free') return combatants(1).filter(u => !u.banner && !TYPES[u.type].isHero).map(u => u.id);
+  const h = heroUnit(k); return [...(h ? [h.id] : []), ...retinue(k).map(u => u.id)];
+}
+function tmState() { return S.tm || (S.tm = { join: true, refill: true, slow: true, lost: [] }); }
+/* bindet freie Truppen an ihr Heer, holt nach dem Tod des Helden Befohlene zurück, bildet Gefallene nach */
+function tmTick(dt, force) {
+  if (!TM.on || !S || !S.units) return;
+  const st = tmState();
+  TM.t -= dt; if (TM.t > 0 && !force) return; TM.t = .5;
+  for (const u of S.units) {
+    if (u.team !== 1 || u.hp <= 0) continue;
+    if (u.banner) { if (heroUnit(u.banner) && u.order?.kind !== 'follow') { u.order = { kind: 'follow', hero: u.banner }; u.path = null; u.fGoal = null; } continue; }
+    if (st.join === false || !canJoinBanner(u)) continue;
+    const h = armyOfType(u.type); if (!h) continue;
+    u.banner = h; u.path = null; u.fGoal = null; u.order = heroUnit(h) ? { kind: 'follow', hero: h } : { kind: 'hold', x: u.x, y: u.y, wait: 'fallen' };
+  }
+  if (st.refill !== false && st.lost.length && S.status === 'playing') {
+    const t = st.lost[0], trainers = S.buildings.filter(x => x.team === 1 && x.hp > 0 && BUILDINGS[x.type]?.trains.includes(t));
+    if (!trainers.length || !trainers.some(x => x.build > 0 || canTrain(x, t))) st.lost.shift(); // nicht (mehr) ausbildbar
+    else {
+      const b = trainers.filter(x => canTrain(x, t)).sort((a, c) => a.queue.length - c.queue.length)[0];
+      if (b && b.queue.length < 3 && canAfford(unitPrice(t)) && population() + TYPES[t].pop <= popCap() && queueUnit(t, b)) { st.lost.shift(); st.made = (st.made || 0) + 1; UI.ctxSig = ''; }
+    }
+  }
+}
+function tmLost(u) { if (!TM.on || !S || u.team !== 1 || !u.banner || TYPES[u.type].isHero) return; const st = tmState(); if (st.refill === false) return; st.lost.push(u.type); if (st.lost.length > 30) st.lost.shift(); }
+function tmSlow() { return TM.on && UI.ctxOpen && S && UI.screen === 'battle' && (!S.tm || S.tm.slow !== false) ? .25 : 1; }
+/* ---------- Auswahl und Befehle ---------- */
+function tmSelUnits() { if (TM.sel) S.selected = armyIds(TM.sel); return selectedUnits().filter(u => !TYPES[u.type].civilian); }
+function tmArmy(k) {
+  if (S.mode.startsWith('skill:') || S.mode === 'attackmove') S.mode = 'normal';
+  const ids = armyIds(k);
+  if (!ids.length) { toast(HEROES[k] ? `${HEROES[k].label} ist gefallen – sein Heer hat keine Truppen mehr.` : 'Keine Truppen.'); return; }
+  const lead = (HEROES[k] && heroUnit(k)) || findUnit(ids[0]);
+  if (TM.sel === k) { if (lead) { cam.x = lead.x; cam.y = lead.y; clampCam(); } }
+  else if (lead && !inView(lead)) { cam.x = lead.x; cam.y = lead.y; clampCam(); }
+  TM.sel = k; S.selected = ids; UI.selBuilding = null; UI.selPlot = null; UI.inspect = null;
+  if (UI.ctxOpen) ctxClose();
+  UI.dirty = true; TM.sig = '';
+}
+function tmNearestFoe(c) {
+  let best = null, bd = 1e9;
+  for (const e of S.units) if (e.team === -1 && e.hp > 0 && !e.lair && visibleAt(e.x, e.y)) { const d = dist(e, c); if (d < bd) { bd = d; best = { x: e.x, y: e.y }; } }
+  if (best) return best;
+  for (const s of structures(-1)) { if (s.kind === 'wall' || s.kind === 'gate') continue; if (s.kind === 'keep' && S.enemyKeep && S.enemyKeep.sealed) continue; const p = structCenter(s); if (!exploredAt(p.x, p.y)) continue; const d = dist(p, c); if (d < bd) { bd = d; best = { x: p.x, y: p.y, ref: s.ref }; } }
+  return best;
+}
+function tmOrder(k) {
+  if (k === 'none') { S.selected = []; TM.sel = null; if (S.mode !== 'normal' && !S.mode.startsWith('place:')) S.mode = 'normal'; UI.dirty = true; TM.sig = ''; return; }
+  const sel = tmSelUnits(); if (!sel.length) return;
+  if (S.mode.startsWith('skill:') || S.mode === 'attackmove') S.mode = 'normal';
+  if (k === 'hold') { setStance(sel, 'hold'); for (const u of sel) if (u.order?.kind !== 'follow') { u.order = { kind: 'hold', x: u.x, y: u.y }; u.path = null; } toast('Halten: Das Heer bleibt stehen und wehrt sich.'); }
+  else if (k === 'back') { setStance(sel, 'aggressive'); issueOrder(sel, 0, 0, null, 'retreat'); toast('Zurück zur Burg!'); }
+  else if (k === 'attack') {
+    setStance(sel, 'aggressive'); for (const u of sel) if (u.order?.kind === 'hold' && !u.order.wait) u.order = null;
+    const lead = (HEROES[TM.sel] && heroUnit(TM.sel)) || sel[0], f = tmNearestFoe(lead);
+    if (!f) toast('Kein Feind in Sicht – tippe ein Ziel auf der Karte an.');
+    else { if (f.ref) issueOrder(sel, 0, 0, f.ref); else issueOrder(sel, f.x, f.y, null, 'attackmove'); UI.marker = { x: f.x, y: f.y, t: 1, attack: true }; toast('Angriff auf den nächsten Feind!'); }
+  }
+  UI.dirty = true; TM.sig = '';
+}
+function tmAutoTarget(u, sk) {
+  const R = sk.range >= 9999 ? 1e9 : sk.range, r = sk.radius || 100;
+  const foes = S.units.filter(e => e.team === -1 && e.hp > 0 && !e.lair && visibleAt(e.x, e.y) && dist(e, u) <= R + r * .6);
+  let best = null, bn = 0;
+  for (const c of foes) { let n = 0; for (const e of foes) if (dist(e, c) <= r) n += TYPES[e.type].isHero ? 3 : 1; if (n > bn || (n === bn && best && dist(c, u) < dist(best, u))) { bn = n; best = c; } }
+  if (!best) return null;
+  let x = best.x, y = best.y; const d = dist(best, u); if (d > R) { x = u.x + (x - u.x) * R / d * .97; y = u.y + (y - u.y) * R / d * .97; }
+  return { x, y, n: bn };
+}
+function tmSkill(h, id, aim) {
+  const u = heroUnit(h), sk = skillDef(h, id); if (!u || !sk) return;
+  const st = skillState(u, sk); if (!st.ok) { toast(`${sk.name}: ${st.why === 'gefallen' ? 'Held ist gefallen' : 'noch nicht bereit (' + st.why + ')'}`); return; }
+  if (sk.target === 'self') { useSkill(h, id); UI.dirty = true; TM.sig = ''; return; }
+  if (!aim && id !== 'shadowstep') { const p = tmAutoTarget(u, sk); if (p && useSkill(h, id, p.x, p.y)) { UI.marker = { x: p.x, y: p.y, t: 1, attack: true }; UI.dirty = true; TM.sig = ''; return; } }
+  S.mode = 'skill:' + h + ':' + id; toast(`${sk.name}: ${aim ? '' : 'Kein Ziel in Reichweite – '}Ziel auf der Karte antippen.`); UI.dirty = true; TM.sig = '';
+}
+function tmBindPress() {
+  if (TM.bound) return; TM.bound = true;
+  const fire = b => { if (TM.lpDone || !b) return; const [h, id] = b.dataset.tmskill.split(':'); TM.lpDone = true; tmSkill(h, id, true); if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) { /* egal */ } };
+  document.addEventListener('pointerdown', ev => { TM.lpDone = false; clearTimeout(TM.lpT); const b = ev.target.closest && ev.target.closest('[data-tmskill]'); TM.lpEl = b || null; TM.lpStart = performance.now(); if (!b) return; TM.lpT = setTimeout(() => fire(b), 480); }, true);
+  // bei stockender Bildrate kann der Zeitgeber zu spät kommen: dann entscheidet die gemessene Druckdauer
+  document.addEventListener('pointerup', () => { clearTimeout(TM.lpT); if (TM.lpEl && performance.now() - TM.lpStart >= 480) fire(TM.lpEl); TM.lpEl = null; }, true);
+  document.addEventListener('pointercancel', () => { clearTimeout(TM.lpT); TM.lpEl = null; }, true);
+}
+/* Tipp auf die Karte im Touch-Modus: Heer gewählt → jeder Tipp ist ein Befehl; sonst öffnen Gebäude und Bauplätze das Blatt */
+function tmPickOwn(p) {
+  const hit = pickUnit(p, 1); if (hit) return hit;
+  let best = null, bd = 40; for (const u of S.units) { if (u.team !== 1 || u.hp <= 0 || TYPES[u.type].civilian) continue; const d = Math.min(dist(u, p), dist2(u.x, u.y, p.x, p.y - 18)); if (d < bd) { bd = d; best = u; } }
+  return best;
+}
+function tmTap(p) {
+  if (UI.ctxOpen) { ctxClose(); return; } // offenes Fenster: der erste Tipp schließt nur
+  let own = tmPickOwn(p); if (own && TYPES[own.type].civilian) own = null;
+  const k = own ? (BANNERS[own.type] ? own.type : own.banner || null) : null;
+  if (TM.sel || S.selected.length) {
+    if (own && k && k !== TM.sel && TM.sel !== 'all') { tmArmy(k); return; }
+    if (TM.sel) S.selected = armyIds(TM.sel);
+    if (!selectedUnits().length) { TM.sel = null; S.selected = []; UI.dirty = true; return; }
+    commandAt(p, true); TM.sig = ''; return;
+  }
+  if (own) { if (k) tmArmy(k); else { S.selected = [own.id]; TM.sel = null; UI.dirty = true; } return; }
+  const st = pickStructure(p, 1);
+  if (st && st.kind === 'building') { UI.selBuilding = st.b.id; UI.selPlot = null; UI.selWall = null; UI.selKeep = false; UI.inspect = null; tmShowSheet(); return; }
+  const pl = pickPlot(p); if (pl) { UI.selPlot = pl.idx; UI.selBuilding = null; UI.selWall = null; UI.selKeep = false; UI.inspect = null; tmShowSheet(); return; }
+  const eu = pickUnit(p, -1); if (eu) { tmInfo(eu); return; }
+  if (st && (st.kind === 'keep' || st.kind === 'wall' || st.kind === 'gate')) { burgSelect(st.kind === 'keep' && pickRubbleWall(p) || st); return; }
+  const rw = pickRubbleWall(p); if (rw) burgSelect(rw);
+}
+function tmInfo(e) {
+  const T = TYPES[e.type], H = HEROES[e.type], best = PLAYER_TRAINABLE.map(t => [t, damageMult(TYPES[t].atk, T.armor)]).filter(([, m]) => m >= 1.1).sort((a, b) => b[1] - a[1]).slice(0, 2);
+  toast(`${H ? H.label : T.name} · ${Math.ceil(e.hp)}/${e.max} LP${best.length ? ' · gut dagegen: ' + best.map(([t]) => TYPES[t].short).join(', ') : ''}`);
+}
+/* ---------- Bau-Blatt ---------- */
+function tmShowSheet() { UI.ctxOpen = true; $('context').classList.remove('collapsed'); UI.ctxSig = ''; UI.dirty = true; }
+function tmOpenSheet(tab) {
+  if (S.mode !== 'normal') { S.mode = 'normal'; UI.placeAt = null; UI.placeSpot = null; }
+  UI.selBuilding = null; UI.selPlot = null; UI.inspect = null; UI.selWall = null; UI.selKeep = false;
+  if (tab) UI.ctxTab = tab; else if (!['train', 'place', 'build', 'eco', 'army'].includes(UI.ctxTab)) UI.ctxTab = 'train';
+  if (!S.eco && (UI.ctxTab === 'place' || UI.ctxTab === 'eco')) UI.ctxTab = 'train';
+  if (!S.buildings.some(b => b.team === 1) && !S.plots.length) UI.ctxTab = 'army';
+  tmShowSheet();
+}
+function tmTabs(armyOnly) {
+  const tabs = armyOnly ? [['army', 'Heerlager']] : [['train', 'Truppen'], ...(S.eco ? [['place', 'Bauen']] : []), ['build', 'Burg'], ...(S.eco ? [['eco', 'Vorrat']] : []), ['army', 'Heer']];
+  return `<div class="tabs tmtabs">${tabs.map(([k, l]) => `<button class="tab ${UI.ctxTab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>`;
+}
+function tmArmySig() { const have = {}; for (const u of S.units) if (canJoinBanner(u)) have[u.type] = (have[u.type] || 0) + 1; const st = S.tm || {}; return JSON.stringify([C.armyMap || {}, have, st.join, st.refill, st.slow, (st.lost || []).length, armyHeroes()]); }
+function tmArmyTab() {
+  const heroes = armyHeroes(); if (!heroes.length) return '<div class="info">In dieser Mission führt kein Held ein Heer. Alle Truppen hören auf „Alle“.</div>';
+  const st = tmState(), have = {}; for (const u of S.units) if (canJoinBanner(u)) have[u.type] = (have[u.type] || 0) + 1;
+  const trainable = new Set(); for (const b of S.buildings) if (b.team === 1 && b.hp > 0) for (const t of BUILDINGS[b.type]?.trains || []) if (!TYPES[t].needFlag || C.flags[TYPES[t].needFlag]) trainable.add(t);
+  const types = ROSTER_ORDER.filter(t => have[t] || trainable.has(t));
+  return `<div class="info tmlead">Jede Truppenart gehört zu einem Helden und läuft mit ihm. Ein Tipp auf ein Porträt gibt alle Truppen dieser Art einem anderen Helden.</div>
+  <div class="tmrows">${types.map(t => { const cur = armyOfType(t); return `<div class="tmrow"><span class="ic" style="background-image:url(${portrait(t)})"></span><span class="tmrn"><b>${esc(TYPES[t].short || TYPES[t].name)}</b><small>${have[t] || 0} im Feld</small></span><span class="tmrh">${heroes.map(h => `<button class="tmh ${cur === h ? 'on' : ''}" data-tmassign="${t}:${h}" style="--bc:${BANNERS[h].color};background-image:url(${portrait(h)})" aria-label="${esc((TYPES[t].short || TYPES[t].name) + ' zu ' + HEROES[h].label)}"><i>${HEROES[h].label}</i></button>`).join('')}</span></div>`; }).join('')}</div>
+  <div class="tmset">${[['join', 'Neue Truppen laufen von selbst zu ihrem Helden'], ['refill', `Stehender Nachschub: Gefallene werden nachgebildet, solange Gold reicht${st.lost.length ? ` · ${st.lost.length} ${st.lost.length === 1 ? 'wartet' : 'warten'}` : ''}`], ['slow', 'Zeitlupe ¼×, solange dieses Fenster offen ist']].map(([k, l]) => `<button class="tmt ${st[k] !== false ? 'on' : ''}" data-tmset="${k}"><i>${st[k] !== false ? '✓' : ''}</i>${l}</button>`).join('')}</div>`;
+}
+function tmAssign(t, h) {
+  C.armyMap = C.armyMap || {}; C.armyMap[t] = h;
+  const us = S.units.filter(u => u.team === 1 && u.hp > 0 && u.type === t && canJoinBanner(u) && u.banner !== h);
+  for (const u of us) { u.banner = h; u.order = heroUnit(h) ? { kind: 'follow', hero: h } : { kind: 'hold', x: u.x, y: u.y, wait: 'fallen' }; u.path = null; u.fGoal = null; }
+  toast(`${TYPES[t].short || TYPES[t].name} gehören jetzt zu ${HEROES[h].label}${us.length ? ' (' + us.length + ' laufen hin)' : ''}.`);
+  if (TM.sel && TM.sel !== 'all') S.selected = armyIds(TM.sel);
+  UI.ctxSig = ''; TM.sig = ''; UI.dirty = true;
+}
+/* Bauplatz-Vorschlag: passender freier Bauplatz oder die beste freie Stelle im eigenen Gebiet */
+function tmSuggest(type) {
+  const d = BUILDINGS[type]; if (!d) return null; let best = null;
+  const near = q => S.keep ? dist(q, S.keep) / 4000 : 0;
+  for (const p of S.plots) {
+    if (p.building || p.removed || !canBuildOn(p, type)) continue;
+    const k = d.prod ? siteYield(type, p.x, p.y).k : 1, sc = (d.prod ? k : 1) + .15 - near(p);
+    if (!best || sc > best.sc) best = { ok: true, x: p.x, y: p.y, k, kText: SITE_NAMES[p.kind || 'inner'] || '', plot: p.idx, why: '', sc };
+  }
+  if (FREE_TYPES.includes(type) && freeCount() < freeCap()) {
+    const seen = new Set();
+    for (const src of territorySources()) {
+      const R = Math.min(src.r - 16, 440);
+      for (let dy = -R; dy <= R; dy += 32) for (let dx = -R; dx <= R; dx += 32) {
+        if (dx * dx + dy * dy > R * R) continue; const x = Math.round((src.x + dx) / 32) * 32, y = Math.round((src.y + dy) / 32) * 32, key = x + ',' + y; if (seen.has(key)) continue; seen.add(key);
+        const sp = freeSpot(type, x, y); if (!sp.ok) continue;
+        const sc = (d.prod ? sp.k : 1) - near(sp); if (!best || sc > best.sc + .02) best = { ...sp, sc };
+      }
+    }
+  }
+  return best;
+}
+function tmPlace(type) {
+  const rule = typeof buildRule === 'function' ? buildRule(type) : ''; if (rule) { toast(rule); return; }
+  S.mode = 'place:' + type; S.selected = []; TM.sel = null; UI.selBuilding = null; UI.selPlot = null; UI.inspect = null;
+  const sp = tmSuggest(type);
+  if (sp) { UI.placeAt = { x: sp.x, y: sp.y }; UI.placeSpot = sp; cam.x = sp.x; cam.y = sp.y; clampCam(); toast('Vorschlag: der grüne Platz. „Hier bauen“ tippen – oder einen anderen Ort antippen.'); }
+  else { UI.placeAt = null; UI.placeSpot = null; toast('Kein freier Platz gefunden – tippe einen Ort im eigenen Gebiet an.'); }
+  UI.ctxSig = ''; UI.dirty = true;
+}
+function tmPlaceTap(type, p) {
+  let sp;
+  const pl = S.plots.filter(x => !x.building && !x.removed && canBuildOn(x, type)).sort((a, b) => dist(a, p) - dist(b, p))[0];
+  if (pl && dist(pl, p) < 64) sp = { ok: true, x: pl.x, y: pl.y, k: BUILDINGS[type].prod ? siteYield(type, pl.x, pl.y).k : 1, kText: SITE_NAMES[pl.kind || 'inner'] || '', plot: pl.idx, why: '' };
+  else if (FREE_TYPES.includes(type)) sp = freeSpot(type, p.x, p.y);
+  else sp = { ok: false, x: Math.round(p.x), y: Math.round(p.y), k: 0, kText: '', why: 'Nur auf einem passenden Bauplatz möglich' };
+  UI.placeAt = { x: sp.x, y: sp.y }; UI.placeSpot = sp; UI.ctxSig = ''; UI.dirty = true;
+}
+function tmPlaceOk() {
+  const type = S.mode.startsWith('place:') ? S.mode.slice(6) : null, sp = UI.placeSpot; if (!type || !sp || !sp.ok) return;
+  let ok = false;
+  if (sp.plot !== undefined) ok = !!buildOn(sp.plot, type); else ok = !!placeFree(type, sp.x, sp.y);
+  if (ok) { S.mode = 'normal'; UI.placeAt = null; UI.placeSpot = null; UI.selBuilding = null; ctxClose(); toast(`${BUILDINGS[type].name} wird gebaut.`); }
+  UI.ctxSig = ''; UI.dirty = true;
+}
+/* ---------- Leiste unten: Befehle, Fähigkeiten, Heere ---------- */
+function tmFallenTxt(t) { const f = S.fallen && S.fallen[t]; if (!f) return C.flags.lyraCaptured && t === 'ranger' ? 'gefangen' : 'nicht im Einsatz'; return f.t > 0 ? `gefallen · ${Math.ceil(f.t)} s` : f.auto ? 'kehrt zurück …' : 'gefallen'; }
+function tmBar() {
+  let el = $('tmBar'); if (!el) { el = document.createElement('div'); el.id = 'tmBar'; $('hud').appendChild(el); TM.sig = ''; }
+  document.body.classList.toggle('tmplace', TM.on && S.mode.startsWith('place:')); document.body.classList.toggle('tmnoslow', !!(S.tm && S.tm.slow === false));
+  if (!TM.on) return;
+  if (!S.selected.length) TM.sel = null;
+  const heroes = armyHeroes(), free = combatants(1).filter(u => !u.banner && !TYPES[u.type].isHero), all = combatants(1).length;
+  const H = TM.sel && HEROES[TM.sel] ? TM.sel : null, hu = H ? heroUnit(H) : null, lvlH = hu ? heroLevelNow(hu) : 0;
+  const f = S.forts.find(x => x.team === 1), gate = f && f.gate.hp > 0, convoy = S.units.some(u => u.type === 'wagon'), fort = S.plots.length || S.buildings.some(b => b.team === 1);
+  const sel = selectedUnits(), holdOn = sel.length && sel.every(u => u.stance === 'hold'), cost = hasHall() ? 75 : 150;
+  const cards = heroes.map(t => { const u = heroUnit(t), fl = S.fallen && S.fallen[t]; return { t, u, n: retinue(t).length, lvl: u ? heroLevelNow(u) : heroLevel(heroData(t).xp), txt: u ? '' : tmFallenTxt(t), rv: !u && fl && fl.t <= 0 && !fl.auto }; });
+  const sig = [TM.sel, S.mode, sel.length, holdOn, lvlH, free.length, all, gate ? (f.gate.held ? 'G1' : 'G0') : '', convoy ? (S.script.convoyHold ? 'K1' : 'K0') : '', fort, S.gold >= cost, S.time < 75 ? 'h' : '',
+    ...cards.map(c => c.t + c.lvl + (c.u ? 'a' : c.txt + (c.rv ? 'R' : '')) + ':' + c.n)].join('|');
+  if (sig !== TM.sig) {
+    TM.sig = sig;
+    const label = H ? HEROES[H].label : TM.sel === 'all' ? 'Alle Heere' : TM.sel === 'free' ? 'Freie Truppen' : sel.length ? 'Auswahl' : '';
+    const aim = S.mode.startsWith('skill:') ? skillDef(S.mode.split(':')[1], S.mode.split(':')[2]) : null;
+    const hint = aim ? `◎ ${aim.name}: Ziel antippen` : label ? `${label}: Ziel auf der Karte antippen` : S.time < 75 ? 'Heer antippen, dann Ziel antippen' : '';
+    const orders = (TM.sel || sel.length) ? `<div class="tmOrders">${[['attack', '⚔', 'Angriff', false], ['hold', '⚓', 'Halten', holdOn], ['back', '↶', 'Zurück', false]].map(([k, ic, l, on]) => `<button class="tmo ${on ? 'on' : ''}" data-tmo="${k}">${ic}<small>${l}</small></button>`).join('')}${hu ? HEROES[H].skills.filter(s => lvlH >= s.level).map(s => `<button class="tms ${S.mode === 'skill:' + H + ':' + s.id ? 'on' : ''}${SKILL_ART[s.id] ? ' art' : ''}" data-tmskill="${H}:${s.id}" ${SKILL_ART[s.id] ? `style="background-image:url(${SKILL_ART[s.id]})"` : ''} title="${esc(s.name + ' – ' + s.text)}" aria-label="${esc(s.name)}">${SKILL_ART[s.id] ? '' : `<b>${skillIcon(s.id)}</b>`}<span class="cd" id="tcd-${s.id}"></span><span class="cdt" id="tcdt-${s.id}"></span><small>${esc(s.name.replace(/!$/, ''))}</small></button>`).join('') : ''}<button class="tmo tmx" data-tmo="none" aria-label="Auswahl aufheben">✕</button></div>`
+      : '';
+    const idle = !(TM.sel || sel.length) && (gate || convoy) ? `<span class="tmIdle">${gate ? `<button class="tmo ${f.gate.held ? 'on' : ''}" data-cmd="gate">▣<small>${f.gate.held ? 'Tor zu' : 'Tor auf'}</small></button>` : ''}${convoy ? `<button class="tmo ${S.script.convoyHold ? 'on' : ''}" data-cmd="convoy">${S.script.convoyHold ? '▶' : 'Ⅱ'}<small>${S.script.convoyHold ? 'Konvoi los' : 'Konvoi halt'}</small></button>` : ''}</span>` : '';
+    const armies = cards.map(c => `<div class="tmc" style="--bc:${BANNERS[c.t].color}"><button class="tma ${TM.sel === c.t ? 'sel' : ''} ${c.u ? '' : 'fallen'}" data-tmarmy="${c.t}" aria-label="Heer von ${HEROES[c.t].label}"><span class="tmp" style="background-image:url(${portrait(c.t)})"><i>${c.lvl}</i></span><span class="tmn"><b>${HEROES[c.t].label}</b><small>${c.u ? '⚑ ' + c.n : c.txt}</small></span><span class="tmhp"><i id="tmhp-${c.t}"></i></span></button>${c.rv ? `<button class="tmrv" data-revive="${c.t}" ${S.gold < cost ? 'disabled' : ''}>↺ ${cost} ✦</button>` : ''}</div>`).join('')
+      + (free.length ? `<div class="tmc"><button class="tma free ${TM.sel === 'free' ? 'sel' : ''}" data-tmarmy="free"><span class="tmn"><b>Truppen</b><small>${free.length} ohne Held</small></span></button></div>` : '')
+      + `<div class="tmc tmall"><button class="tma all ${TM.sel === 'all' ? 'sel' : ''}" data-tmarmy="all" aria-label="Alle Heere"><span class="tmn"><b>Alle</b><small>${all}</small></span></button></div>`;
+    el.innerHTML = `<div class="tmTop">${hint ? `<span class="tmHint">${esc(hint)}</span>` : '<span></span>'}${idle}<button class="tmfab" data-tm="build" aria-label="${fort ? 'Bauen und Ausbilden' : 'Heerlager'}">${fort ? '⚒' : '⚑'}<small>${fort ? 'Bauen' : 'Heer'}</small></button></div>${orders}<div class="tmArmies">${armies}</div>`;
+  }
+  for (const c of cards) { const i = $('tmhp-' + c.t); if (i) i.style.width = (c.u ? 100 * c.u.hp / c.u.max : 0) + '%'; }
+  if (hu) for (const s of HEROES[H].skills) { const e = $('tcd-' + s.id), tx = $('tcdt-' + s.id); if (!e) continue; const cd = hu.cds[s.id] || 0; e.style.height = cd > 0 ? (100 * cd / s.cool) + '%' : '0'; const v = cd > 0 ? String(Math.ceil(cd)) : ''; if (tx.textContent !== v) tx.textContent = v; }
+}
+
+/* ===== 09g_burg.js ===== */
+/* v1.2 · Burg und Mauern (Befunde aus der Endlosen Wacht):
+   – Die Burg antippen öffnet den Ausbau (Grenzburg, Zitadelle) und die Mauerübersicht.
+   – Mauerstücke und Tor lassen sich reparieren und nach einer Zerstörung wieder aufbauen, sobald keine Feinde davor stehen.
+   – Endlose Wacht: Erschöpfte Steinbrüche und Erzminen liefern 30 % weiter und lassen sich gegen Gold neu erschließen. */
+const WALL_NEAR = 170, REST_YIELD = .3;
+function ownFort() { return S.forts.find(f => f.team === 1) || null; }
+function wallByRef(ref) {
+  if (!ref) return null; const [fs, id] = String(ref).split(':'), f = S.forts[+String(fs).slice(1)];
+  if (!f || f.team !== 1) return null;
+  if (id === 'gate') return { o: f.gate, gate: true, f };
+  const o = f.walls.find(w => w.id === id); return o ? { o, gate: false, f } : null;
+}
+function wallPrice(o, gate) { if (o.hp > 0) return repairPrice(o); return gate ? { gold: 80, wood: 60, stone: 40 } : { gold: 60, stone: Math.round(o.max * .16) }; }
+function wallFoesNear(o) { const c = { x: o.x + o.w / 2, y: o.y + o.h / 2 }, r = WALL_NEAR + Math.max(o.w, o.h) / 2; return S.units.some(u => u.team === -1 && u.hp > 0 && !TYPES[u.type].civilian && dist(u, c) < r); }
+/* Einheiten, die im Mauerstreifen stehen, treten zur näheren Seite heraus */
+function clearWallRect(o) {
+  const horiz = o.w >= o.h, pad = 16;
+  for (const u of S.units) {
+    if (u.hp <= 0 || u.x < o.x - 6 || u.x > o.x + o.w + 6 || u.y < o.y - 6 || u.y > o.y + o.h + 6) continue;
+    if (horiz) u.y = u.y < o.y + o.h / 2 ? o.y - pad : o.y + o.h + pad; else u.x = u.x < o.x + o.w / 2 ? o.x - pad : o.x + o.w + pad;
+    u.path = null;
+  }
+}
+function wallFix(o, gate, quiet) {
+  if (o.hp >= o.max) return 'heil';
+  if (o.hp > 0 && o.repairing > 0) return 'läuft';
+  const pr = wallPrice(o, gate), dead = o.hp <= 0;
+  if (dead && wallFoesNear(o)) { if (!quiet) toast('Feinde zu nah – erst vertreiben, dann wieder aufbauen.'); return 'feind'; }
+  if (!canAfford(pr)) { if (!quiet) lackToast(pr, dead ? 'den Wiederaufbau' : 'die Reparatur'); return 'teuer'; }
+  pay(pr);
+  if (dead) { clearWallRect(o); o.hp = Math.max(1, Math.round(o.max * .05)); o.repairing = o.max - o.hp; o.rebuilt = (o.rebuilt || 0) + 1; if (gate) o.held = false; S.navVersion++; S.stats.rebuilt = (S.stats.rebuilt || 0) + 1; note(gate ? 'Das Burgtor wird neu gezimmert.' : 'Maurer setzen das eingestürzte Mauerstück wieder auf.'); }
+  else { o.repairing = o.max - o.hp; note(gate ? 'Das Tor wird ausgebessert.' : 'Ein Mauerstück wird ausgebessert.'); }
+  UI.ctxSig = ''; return 'ok';
+}
+function wallSummary() {
+  const f = ownFort(); if (!f) return null; const all = [...f.walls, f.gate];
+  const dead = all.filter(o => o.hp <= 0), hurt = all.filter(o => o.hp > 0 && o.hp < o.max && !(o.repairing > 0)), work = all.filter(o => o.hp > 0 && o.repairing > 0), total = {};
+  for (const o of [...dead, ...hurt]) for (const [k, v] of Object.entries(wallPrice(o, o === f.gate))) total[k] = (total[k] || 0) + v;
+  return { f, dead, hurt, work, total, n: f.walls.length };
+}
+function wallSig() { const f = ownFort(); return f ? [...f.walls, f.gate].map(o => Math.ceil(Math.max(0, o.hp) / o.max * 10) + (o.repairing > 0 ? 'r' : '')).join('') : ''; }
+function wallFixAll() {
+  const w = wallSummary(); if (!w) return;
+  let ok = 0, foe = 0, poor = 0;
+  for (const o of [...w.dead, ...w.hurt]) { const r = wallFix(o, o === w.f.gate, true); if (r === 'ok') ok++; else if (r === 'feind') foe++; else if (r === 'teuer') poor++; }
+  toast(ok ? `${ok} ${ok === 1 ? 'Stück wird' : 'Stücke werden'} instand gesetzt${foe ? ` · ${foe} warten: Feinde zu nah` : ''}${poor ? ` · für ${poor} fehlt Stein oder Gold` : ''}.` : foe ? 'Feinde zu nah an den zerstörten Stücken – erst vertreiben.' : poor ? 'Dafür fehlen Stein oder Gold.' : 'Alle Mauern sind heil.');
+  UI.ctxSig = '';
+}
+function wallCard() {
+  const w = wallSummary(); if (!w) return '';
+  const g = w.f.gate, parts = [w.dead.length ? `<span class="warn">${w.dead.length} zerstört</span>` : '', w.hurt.length ? `${w.hurt.length} beschädigt` : '', w.work.length ? `${w.work.length} im Bau` : ''].filter(Boolean).join(' · ');
+  return `<div class="fortcard wallcard"><b>Mauern und Tor</b><small>${w.n} Mauerstücke · Tor ${g.hp > 0 ? Math.round(100 * g.hp / g.max) + ' %' : 'zerstört'} · ${parts || 'alles heil'}</small>${w.dead.length || w.hurt.length ? `<button class="hb" data-act="wallsall">Alle instand setzen · ${priceHtml(w.total)}</button>` : ''}</div>`;
+}
+function wallPanel() {
+  const r = wallByRef(UI.selWall); if (!r) { UI.selWall = null; return null; }
+  const { o, gate, f } = r, dead = o.hp <= 0, pr = wallPrice(o, gate), foe = dead && wallFoesNear(o), busy = !dead && o.repairing > 0;
+  const sig = 'wall' + UI.selWall + Math.ceil(Math.max(0, o.hp) / o.max * 20) + (busy ? 'R' + Math.ceil(o.repairing / 50) : '') + (foe ? 'F' : '') + (gate && f.gate.held ? 'H' : '') + Math.floor(S.gold / 20) + '|' + Math.floor(resOf('stone') / 10) + '|' + Math.floor(resOf('wood') / 10) + wallSig();
+  const btn = dead ? `<button class="hb pbtn" data-act="wallfix" ${foe ? 'disabled' : ''}>Wieder aufbauen ${priceHtml(pr)}</button>` : o.hp < o.max && !busy ? `<button class="hb pbtn" data-act="wallfix">Reparieren ${priceHtml(pr)}</button>` : '';
+  const html = `<h4>${gate ? 'Burgtor' : 'Mauerstück'} <small>${dead ? 'zerstört' : Math.ceil(o.hp) + '/' + o.max + ' LP'}</small></h4>
+  ${busy ? `<div class="info">${o.rebuilt && o.hp < o.max * .6 ? 'Wiederaufbau' : 'Reparatur'} läuft … noch ${Math.ceil(o.repairing / 50)} s</div>` : ''}
+  ${btn || (gate && !dead) ? `<div class="row">${btn}${gate && !dead ? `<button class="hb ${f.gate.held ? 'on' : ''}" data-cmd="gate">${f.gate.held ? 'Tor schließen' : 'Tor offen halten'}</button>` : ''}</div>` : ''}
+  ${wallCard()}
+  <div class="info">${dead ? (foe ? 'Feinde stehen zu nah – erst vertreiben, dann wieder aufbauen.' : `Der Wiederaufbau dauert rund ${Math.ceil(o.max / 50)} Sekunden. Das Stück steht sofort wieder im Weg und wird mit dem Bau stärker.`) : gate ? 'Das Tor lässt nur eigene Truppen durch, solange es nicht offen gehalten wird.' : 'Mauern halten Feinde auf; Rammböcke und Glutschleudern brechen sie.'} Stein liefert der Steinbruch.</div>`;
+  return { sig, html };
+}
+function keepPanel() {
+  const k = S.keep; if (!k || k.hp <= 0) { UI.selKeep = false; return null; }
+  const rp = repairPrice(k), lvl = S.fortLevel || 1, busy = k.repairing > 0;
+  const sig = 'keep' + lvl + (S.fortUp ? Math.floor(S.fortUp.t / 3) : '') + Math.ceil(k.hp / k.max * 20) + (busy ? 'R' : '') + Math.floor(S.gold / 20) + '|' + ['stone', 'iron', 'wood'].map(x => Math.floor(resOf(x) / 10)).join() + wallSig();
+  const html = `<h4>Burg · ${FORT_LEVELS[lvl].name} <small>${Math.ceil(k.hp)}/${k.max} LP</small></h4>${fortCard()}${wallCard()}
+  ${k.hp < k.max && !busy ? `<div class="row"><button class="hb pbtn" data-act="keepfix">Zitadelle reparieren ${priceHtml(rp)}</button></div>` : busy ? '<div class="info">Reparatur der Zitadelle läuft …</div>' : ''}
+  <div class="info">Grenzburg: Mauern und Tor +40 %, größeres Gebiet, 4 freie Bauplätze mehr, Gebäudestufe 3, Heldenhalle. Zitadelle: Mauergeschütze auf den Türmen, Veteranen, 4 weitere Bauplätze.</div>`;
+  return { sig, html };
+}
+/* Antippen: stehende Mauern, Tor und Burg über die Strukturwahl, Trümmer über die Grundfläche */
+function pickRubbleWall(p) {
+  for (let fi = 0; fi < S.forts.length; fi++) { const f = S.forts[fi]; if (f.team !== 1) continue;
+    for (const o of [...f.walls, f.gate]) if (o.hp <= 0 && p.x > o.x - 16 && p.x < o.x + o.w + 16 && p.y > o.y - 16 && p.y < o.y + o.h + 16) return { kind: o === f.gate ? 'gate' : 'wall', ref: 'f' + fi + ':' + (o === f.gate ? 'gate' : o.id) }; }
+  return null;
+}
+function burgSelect(st) {
+  UI.selBuilding = null; UI.selPlot = null; UI.inspect = null; S.selected = []; TM.sel = null;
+  if (st.kind === 'keep') { UI.selKeep = true; UI.selWall = null; } else { UI.selWall = st.ref; UI.selKeep = false; }
+  UI.ctxSig = ''; UI.ctxOpen = true; $('context').classList.remove('collapsed'); UI.dirty = true;
+}
+function burgAct(a) {
+  if (a === 'wallfix') { const r = wallByRef(UI.selWall); if (r) wallFix(r.o, r.gate); UI.ctxSig = ''; return true; }
+  if (a === 'wallsall') { wallFixAll(); return true; }
+  if (a === 'keepfix') { if (S.keep) repair(S.keep); UI.ctxSig = ''; return true; }
+  if (a === 'reopen') { const b = S.buildings.find(x => x.id === UI.selBuilding); if (b) reopenSite(b); return true; }
+  return false;
+}
+/* ---------- Endlose Wacht: Vorkommen neu erschließen ---------- */
+function reopenPrice(b) { return { gold: 200 * b.level }; }
+function canReopen(b) { const cap = typeof E_CAPS !== 'undefined' && E_CAPS[b.type]; return !!(S.endless && cap && b.type !== 'lumber' && !(b.build > 0 && !b.upgrading) && (b.depleted || (b.left ?? cap) < cap * .5)); }
+function reopenSite(b) {
+  if (!canReopen(b)) return false; const pr = reopenPrice(b);
+  if (!canAfford(pr)) { lackToast(pr, 'das Neu-Erschließen'); return false; }
+  pay(pr); b.left = E_CAPS[b.type]; b.depleted = false; b.deplK = 1;
+  note(`${BUILDINGS[b.type].name}: neue Adern erschlossen – das Vorkommen ist wieder voll, die Stufe bleibt.`); toast('⛏ Vorkommen wieder voll'); UI.ctxSig = ''; return true;
+}
+
 /* ===== 10_main.js ===== */
 /* Start, Spielschleife und Test-Schnittstelle. */
 let last = 0, miniT = 0, fpsAcc = 0, fpsN = 0, FPS = 60;
@@ -12590,7 +13184,7 @@ function loop(now) {
     fpsAcc += dt; fpsN++; if (fpsAcc > 1) { FPS = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; slowCheck(); }
     if (S && UI.screen === 'battle') {
       // v0.6: bei niedriger Bildrate mehrere Simulationsschritte je Bild (Spielzeit bleibt Echtzeit bis 4 Bilder/s)
-      if (S.status === 'playing') { let left = raw * S.speed, n = 0; while (left > 1e-4 && n < 6 && S.status === 'playing') { const st = Math.min(.05, left); update(st); left -= st; n++; } }
+      if (S.status === 'playing') { let left = raw * S.speed * tmSlow(), n = 0; while (left > 1e-4 && n < 6 && S.status === 'playing') { const st = Math.min(.05, left); update(st); left -= st; n++; } }
       cameraTick(dt); render(now); hudUpdate(dt);
       miniT -= dt; if (miniT <= 0) { miniT = .2; renderMini(); }
     }
@@ -12605,7 +13199,7 @@ function boot() {
   // Geländeauflösung: auf kleinen Geräten etwas geringer (Speicher/Leistung)
   VIEW.quality = (window.innerWidth < 820 || /iPhone|iPad|Android/i.test(navigator.userAgent)) ? .8 : 1;
   if (GFX.mode === '3d' && (!r3Supported() || (!GFX.stored && r3Software()))) { GFX.mode = 'remaster'; GFX.hd = true; GFX.soft = r3Supported(); }
-  bindInput(); resize();
+  bindInput(); tmBindPress(); applyCtrl(); resize();
   window.addEventListener('error', e => reportError(e.error || new Error(e.message)));
   showTitle();
   last = performance.now(); requestAnimationFrame(loop);
@@ -12630,6 +13224,8 @@ window.EisenwachtDebug = {
     start: (code, tempo) => endlessStart(code, tempo), info: c => codeInfo(c), check: () => endlessCheck(), mission: c => { const i = codeInfo(c); i.attempt = 0; return endlessMission(i); }, wave: () => endlessWave(), plan: n => { if (n) S.endless.wave = n - 1; endlessPlan(); return S.endless.plan; }, pick: i => pickBlessing(i), end: r => { S.status = 'lost'; return endlessEnd(r || 'Test'); }, score: () => endlessScore(), board: c => boardOf(c), outpost: () => endlessOutpost(), reinf: () => endlessReinf(), setup: () => showEndlessSetup(), lv: t => { const u = heroUnit(t); return u ? heroLevel(heroData(t).xp + (u.xpGain || 0)) : 0; }, act: (a, v) => endlessAct(a, { dataset: v || {} }) },
   chronik: { path: (sx, sy, tx, ty, t) => { const p = findPath(sx, sy, tx, ty, t); return p ? p.length : null; }, pt: (x, y) => [MX(x), MY(y)], canTrain: (bid, t) => { const b = S.buildings.find(x => x.id === bid); return b ? canTrain(b, t) : null; }, dmg: id => { const u = findUnit(id); return u ? unitDamage(u) : null; }, ending: () => endingText(C), type: k => TYPES[k], decision: k => DECISIONS[k], art: k => !!(PORTRAIT_ART[k] || CAST_ART[k]), cast: () => Object.keys(CAST), open: (x, y, t) => findOpen(x, y, t), choose: i => makeChoice(i), pending: () => S.choice, avalanche: () => avalanche(S.script), terrain: (x, y) => terrainAt(x, y), walkable: (x, y, t) => walkable(x, y, t), acquire: (id, r) => { const u = findUnit(id); const t = u && acquire(u, r || 300); return t && t.unit ? t.unit.id : null; }, hurtStructure: (id, p) => { const b = S.buildings.find(x => x.id === id); const st = b && structures(b.team).find(s => s.obj === b); return st ? hurtStructure(st, p, 'crush', null) : null; } },
   act: { get: () => S.act, goals: () => actGoals(), skip: i => { if (!S.act) actsInit(); while (S.act && S.act.i < i) actAdvance(true); if (i >= 2 && S.enemyKeep) S.enemyKeep.sealed = false; return S.act; }, cont: () => actContinue(), card: i => { S.status = 'story'; showActCard(i); } }, fortUp: () => fortUpgrade(), callReinf: () => callReinf(), reinf: () => S.reinf,
+  mini: (x, y) => { const r = VIEW.mini.getBoundingClientRect(); return { x: r.left + (x * MINI.s + MINI.ox) * r.width / VIEW.mini.width, y: r.top + (y * MINI.s + MINI.oy) * r.height / VIEW.mini.height }; },
+  touch: { on: () => TM.on, sel: () => TM.sel, slow: () => tmSlow(), suggest: t => tmSuggest(t), armyOf: t => armyOfType(t), state: () => S.tm || null, set: p => setCtrl(p) },
   hr3: on => { if (on !== undefined) HR3.on = !!on; return { on: HR3.on, rigs: [...HR3.rigs.keys()], used: [...HR3.used] }; }
 };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
